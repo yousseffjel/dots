@@ -43,12 +43,14 @@ fi
 # silences it and every other desktop sound; docs/DESKTOP.md).
 "${XDG_CONFIG_HOME:-$HOME/.config}/dwm/bin/dwm-sound" --login &
 
-# EasyEffects in service mode (no window): the per-app equaliser and effects
-# rack, whose presets apply only while it runs (docs/DESKTOP.md § Bluetooth
-# audio). A single-instance app, so its own "launch at startup" entry, which
-# dwm-xdg-autostart would also run, cannot double it.
+# EasyEffects: the per-app equaliser and effects rack, whose presets apply
+# only while it runs (docs/DESKTOP.md § Bluetooth audio). Service mode keeps
+# it alive when its window is closed; --hide-window keeps the window from
+# opening at login (in 8.x the two flags are separate — service mode alone
+# shows it). A single-instance app, so its own "launch at startup" entry,
+# which dwm-xdg-autostart would also run, cannot double it.
 if command -v easyeffects >/dev/null 2>&1 && ! pgrep -x easyeffects >/dev/null 2>&1; then
-	easyeffects --service-mode &
+	easyeffects --service-mode --hide-window &
 fi
 
 EOF

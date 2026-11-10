@@ -37,7 +37,7 @@ session_autostart_report_more() {
         '(notifications, volume keys, screenshots) still play.'
 
     session_report_daemon "$autostart" easyeffects \
-        'add this line yourself:  command -v easyeffects >/dev/null && ! pgrep -x easyeffects >/dev/null && easyeffects --service-mode &' \
+        'add this line yourself:  command -v easyeffects >/dev/null && ! pgrep -x easyeffects >/dev/null && easyeffects --service-mode --hide-window &' \
         'without it the equaliser and effects you set in EasyEffects apply' \
         'only while its window is open.'
 

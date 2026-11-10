@@ -75,3 +75,15 @@ app: it dies with the X server (no dots_session_end stop) and its own
 dots doctor picks it up from the report, as every daemon. The host's
 user-owned autostart.sh got the block pasted. ~/Downloads/boompop-eq.txt:
 an Equalizer APO GraphicEQ line for "Import APO (GraphicEQ)".
+
+## Follow-up 3: the window opened at login
+"when i login the GUI of easy effects appear". easyeffects 8.3.2 (the Qt
+rewrite) separates `--service-mode` (survive the window closing) from
+`--hide-window`; `--gapplication-service`, which did both in 7.x, is
+deprecated. Verified on the host with the live session's bus read from
+dwm's /proc environ: `--service-mode --hide-window` → process up, the only
+X window the 19×19 tray icon; a second `easyeffects` opens the window;
+`xdotool windowclose` on it → process still up. Template, report and docs
+now carry both flags; the host's autostart.sh updated by hand.
+Aside found on the way: the host has no `dex`, so dwm-xdg-autostart runs
+nothing here (desktop.lst has it; the user's install predates it).

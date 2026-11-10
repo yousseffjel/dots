@@ -236,9 +236,11 @@ depend on, so `extra.lst` carries them too: `lsp-plugins-lv2` (equaliser,
 compressor, limiter) and `calf` (bass enhancer, exciter). An effect that
 says "Effect Not Available" is missing its pack. Presets are its own
 (`~/.config/easyeffects`), not dots'. They apply only while it runs, so
-`autostart.sh` starts it in service mode (no window) at login; an existing
-install is told the line to paste on the next installer run, as for every
-other daemon.
+`autostart.sh` starts it at login in service mode and with its window
+hidden (two separate flags in 8.x: service mode alone opens the window at
+login); the window is a click on its tray icon away, and closing it leaves
+the service running. An existing install is told the line to paste on the
+next installer run, as for every other daemon.
 
 **Latency.** A2DP adds roughly 150 to 200 ms. mpv reads the sink's reported
 latency and delays the video to match, so films stay in sync; games cannot,
