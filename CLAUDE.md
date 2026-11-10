@@ -64,6 +64,9 @@ dots/
 │   ├── mimeapps.list    # xdg default/added associations — COPIED (GIO rewrites it); docs/THUNAR.md has the table.
 │   │                    # A claimed copy identical to a committed version is replaced on re-run (deploy_app_file)
 │   ├── mpv/             # mpv.conf — gpu-next HDR tone-mapping + hwdec; symlinked (mpv writes state to XDG_STATE_HOME)
+│   ├── wireplumber/     # wireplumber.conf.d/50-dots-bluetooth.conf — a headset stays on A2DP while an app records
+│   │                    #  (autoswitch-to-headset-profile off); symlinked (WirePlumber's state is in XDG_STATE_HOME).
+│   │                    #  tests/wireplumber-config.sh parses it and checks each key against the installed schema
 │   ├── autorandr/       # postswitch.d/ wallpaper re-paint + brightness sync hooks — COPIED, never linked (`autorandr --save` writes profiles there)
 │   ├── fontconfig/      # fonts.conf — Latin face first, Noto Arabic behind it; symlinked (docs/FONTS.md)
 │   ├── xorg/            # 40-dots-touchpad.conf — COPIED by drivers-laptop.sh to /etc/X11/xorg.conf.d on laptops

@@ -76,6 +76,17 @@ dwm-sound status
 
 To replace a sound, put a file of the same name in `~/.local/share/sounds/freedesktop/stereo/`.
 
+## Bluetooth audio
+
+Pair and connect a headset with blueman (the status bar's Bluetooth block) or `bluetoothctl`; trust it once and it
+reconnects when powered on. WirePlumber picks the best codec the headset offers (AAC, SBC-XQ, SBC, aptX or LDAC).
+
+A headset stays in stereo while an app records: dots turns off WirePlumber's switch to the mono, 16 kHz headset
+profile, so a game with voice chat or a call keeps full quality. Use another microphone, or pick a *Headset Head
+Unit* profile in pavucontrol for a call. `easyeffects` is installed as a per-app equaliser.
+
+Details and the troubleshooting path: [docs/DESKTOP.md § Bluetooth audio](https://github.com/YoussefFjel/dots/blob/main/docs/DESKTOP.md#bluetooth-audio).
+
 ## Night light
 
 `Super` + `n` turns a blue-light filter on or off. It follows fixed times: full daylight (6500 K) from 07:00 to 19:00,

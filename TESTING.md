@@ -152,6 +152,13 @@ for adding CI; new docs you add are linted normally.
   load without a warning and the generics (plus `lang=ar` and Arabic
   codepoints) must resolve to the faces it prefers — each resolution check
   skipping when its expected family is not installed on the host.
+- **`tests/wireplumber-config.sh`** — `symlinks.sh` links
+  `config/wireplumber`; every fragment under its `wireplumber.conf.d/`
+  parses as SPA JSON (`spa-json-dump`, skipped without pipewire); and every
+  key under `wireplumber.settings` is one the installed `wireplumber.conf`
+  declares in its schema (skipped without wireplumber). WirePlumber logs a
+  parse error and ignores an unknown key, then runs on with defaults, so
+  nothing else would notice either.
 - **`tests/pkglist.sh`** — offline syntax check on `packages/*.lst`: valid
   package-name characters, no list that parses to zero packages, no
   duplicates within a file, and no package appearing in two tiers (all

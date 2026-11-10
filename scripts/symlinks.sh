@@ -47,6 +47,9 @@ BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
 #
 # config/mpv holds only mpv.conf. mpv keeps its watch-later state in
 # $XDG_STATE_HOME/mpv, never in its config directory.
+#
+# config/wireplumber holds only wireplumber.conf.d/ fragments. WirePlumber
+# reads them and writes its state to $XDG_STATE_HOME/wireplumber.
 LINKS=(
     "$CONFIG_DIR/tmux:$HOME/.config/tmux"
     "$CONFIG_DIR/zsh:$HOME/.config/zsh"
@@ -57,6 +60,7 @@ LINKS=(
     "$CONFIG_DIR/xdg-desktop-portal:$HOME/.config/xdg-desktop-portal"
     "$CONFIG_DIR/mpv:$HOME/.config/mpv"
     "$CONFIG_DIR/fontconfig:$HOME/.config/fontconfig"
+    "$CONFIG_DIR/wireplumber:$HOME/.config/wireplumber"
 )
 
 red() { printf '\033[31m%s\033[0m\n' "$*"; }

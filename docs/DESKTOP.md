@@ -186,6 +186,58 @@ dunstrc (`dots wallpaper --random`, or `dots theme dark`). Until then,
 theme are present. An existing `autostart.sh` gets the `dwm-sound --login`
 line to paste on the next installer run.
 
+## Bluetooth audio
+
+Bluetooth headphones and speakers go through **bluez** (the stack, with
+its `bluetoothd` runit service), **blueman** (the manager the status bar's
+Bluetooth block opens) and **libspa-bluetooth**, PipeWire's bluez5 plugin,
+all from `packages/extra.lst`. The plugin is what turns a paired headset
+into an audio card: without it the adapter offers no A2DP or Handsfree
+profile, a headset pairs, and every connect fails with blueman's
+"Connection Failed: Unknown error".
+
+```sh
+bluetoothctl scan on            # put the headset in pairing mode first
+bluetoothctl pair    <MAC>
+bluetoothctl trust   <MAC>      # reconnects by itself when powered on
+bluetoothctl connect <MAC>
+pactl list cards short          # a bluez_card.<MAC> line once connected
+```
+
+**Codec.** WirePlumber's default `bluetooth.profile-preference` is
+`quality`, so it picks the best A2DP codec both sides support (AAC, then
+SBC-XQ, then SBC; aptX and LDAC are compiled in and used when the headset
+has them). `pactl list cards` shows the profiles a headset offers and the
+one in use. There is nothing to raise beyond what the headset supports.
+
+**The headset stays in stereo while something records.**
+`config/wireplumber/wireplumber.conf.d/50-dots-bluetooth.conf`, linked to
+`~/.config/wireplumber` by `symlinks.sh`, turns
+`bluetooth.autoswitch-to-headset-profile` off. WirePlumber's default moves
+the whole headset to HSP/HFP (mono, 16 kHz) for as long as any app holds a
+microphone, so a game with voice chat or a video call drops every sound on
+it to phone quality. The price is that the headset's own microphone is not
+offered on A2DP: use another microphone, or pick a Headset Head Unit profile
+in pavucontrol for the length of a call. A change to the fragment takes
+effect at the next login (`~/.xinitrc` starts PipeWire once; Void has no
+user service manager to restart it).
+
+**Sounds like a phone call?** The headset is on a Headset Head Unit profile
+(`pactl list cards` shows it, with `1ch 16000Hz` on the sink). A PipeWire
+restart with the headset connected leaves it there: only the HFP link is
+set up again, and the A2DP profiles vanish from the card. Disconnect and
+connect the headset (`bluetoothctl disconnect <MAC>`, then `connect`), and
+WirePlumber returns to A2DP.
+
+**Equaliser.** `easyeffects` (`extra.lst`) is a per-app effects rack on
+PipeWire with a graphic and parametric equaliser, for tuning a headset whose
+codec is already the best it offers. Its presets are its own
+(`~/.config/easyeffects`), not dots'.
+
+**Latency.** A2DP adds roughly 150 to 200 ms. mpv reads the sink's reported
+latency and delays the video to match, so films stay in sync; games cannot,
+and fast ones feel it.
+
 ## Calendar
 
 A left-click on the clock opens this month's calendar under it; a second
