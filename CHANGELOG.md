@@ -145,6 +145,10 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
 
 ### Fixed
 
+- **Bluetooth headphones connect.** `libspa-bluetooth`, PipeWire's bluez5
+  plugin, is now in `extra.lst`. Without it WirePlumber registered no A2DP
+  or Handsfree profile with bluetoothd, so a headset paired but every
+  connect failed with "Unknown error". Found on the dev host 2026-11-10.
 - **`Super` + `a`'s listener no longer burns CPU on mouse movement.** It
   read every input event, every pointer move included, through a shell
   loop: about a tenth of a CPU core over a session. Now only key events
