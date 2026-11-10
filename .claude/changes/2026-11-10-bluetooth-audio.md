@@ -57,3 +57,9 @@ the card listed just headset-head-unit{,-cvsd} (mSBC, 1ch 16 kHz) and
 disconnect + connect brought A2DP/AAC back. Documented in DESKTOP.md
 § Bluetooth audio. Not caused by the new setting, which was checked
 (`wpctl settings` → false) before and after.
+
+## Follow-up, same day
+EasyEffects' Equalizer showed "Effect Not Available: Linux Studio Plugins
+is not installed". Void's easyeffects depends only on rnnoise; the effects
+are LV2 plugins. `lsp-plugins-lv2` (equaliser, compressor, limiter) and
+`calf` (bass enhancer, exciter) added to extra.lst, both main repo.

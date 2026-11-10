@@ -135,8 +135,13 @@ bluez
 blueman
 libspa-bluetooth
 # easyeffects: a per-app equaliser and effects rack on PipeWire, for tuning
-# headphones whose codec is already the best they offer (2026-11-10).
+# headphones whose codec is already the best they offer (2026-11-10). Its
+# effects are LV2 plugins it does not depend on: the equaliser, compressor
+# and limiter are lsp-plugins-lv2, the bass enhancer and exciter are calf.
+# Without them each effect shows "Effect Not Available".
 easyeffects
+lsp-plugins-lv2
+calf
 # File-manager add-ons (roster Epic sub-task 8). `Thunar` itself is in
 # desktop.lst — it backs super + e and is the mime handler for directories —
 # and everything below only enriches it: thunar-archive-plugin + file-roller

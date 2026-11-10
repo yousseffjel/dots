@@ -231,7 +231,10 @@ WirePlumber returns to A2DP.
 
 **Equaliser.** `easyeffects` (`extra.lst`) is a per-app effects rack on
 PipeWire with a graphic and parametric equaliser, for tuning a headset whose
-codec is already the best it offers. Its presets are its own
+codec is already the best it offers. Its effects are LV2 plugins it does not
+depend on, so `extra.lst` carries them too: `lsp-plugins-lv2` (equaliser,
+compressor, limiter) and `calf` (bass enhancer, exciter). An effect that
+says "Effect Not Available" is missing its pack. Presets are its own
 (`~/.config/easyeffects`), not dots'.
 
 **Latency.** A2DP adds roughly 150 to 200 ms. mpv reads the sink's reported
