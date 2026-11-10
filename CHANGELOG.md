@@ -24,8 +24,9 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
   auto-switch to the mono HSP/HFP profile off, so a game with voice chat or
   a call no longer drops the headset to phone quality. `easyeffects`, a
   per-app equaliser on PipeWire, is now in `extra.lst`, with the
-  `lsp-plugins-lv2` and `calf` plugin packs its effects are made of. See
-  `docs/DESKTOP.md` § Bluetooth audio.
+  `lsp-plugins-lv2` and `calf` plugin packs its effects are made of, and
+  `autostart.sh` starts it in service mode at login, so its presets apply
+  with no window open. See `docs/DESKTOP.md` § Bluetooth audio.
 - **`dots drivers` installs the GPU's Vulkan driver.** `mesa-vulkan-radeon`
   on AMD, `mesa-vulkan-intel` on Intel from Broadwell on, next to the video
   decoding driver. Without it mpv rendered through OpenGL instead of Vulkan.

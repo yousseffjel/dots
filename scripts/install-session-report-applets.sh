@@ -36,6 +36,11 @@ session_autostart_report_more() {
         'without it there is no login chime; the other desktop sounds' \
         '(notifications, volume keys, screenshots) still play.'
 
+    session_report_daemon "$autostart" easyeffects \
+        'add this line yourself:  command -v easyeffects >/dev/null && ! pgrep -x easyeffects >/dev/null && easyeffects --service-mode &' \
+        'without it the equaliser and effects you set in EasyEffects apply' \
+        'only while its window is open.'
+
     session_report_daemon "$autostart" dwm-lock \
         'add this line yourself:  "${XDG_CONFIG_HOME:-$HOME/.config}/dwm/bin/dwm-lock" --daemon &' \
         'without it the screen never locks on idle or on suspend.' \

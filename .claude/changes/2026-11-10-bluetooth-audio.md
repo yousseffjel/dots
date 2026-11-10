@@ -63,3 +63,15 @@ EasyEffects' Equalizer showed "Effect Not Available: Linux Studio Plugins
 is not installed". Void's easyeffects depends only on rnnoise; the effects
 are LV2 plugins. `lsp-plugins-lv2` (equaliser, compressor, limiter) and
 `calf` (bass enhancer, exciter) added to extra.lst, both main repo.
+
+## Follow-up 2, same day: EasyEffects at login
+"add easyeffects to autostart". The three-place change (rule 6):
+`easyeffects --service-mode` behind a command -v + pgrep guard in
+install-session-template-applets.sh; its session_report_daemon in
+install-session-report-applets.sh (report_more is 52 lines); the name in
+tests/autostart-daemons.sh DAEMONS (17 now). It is a GTK4 single-instance
+app: it dies with the X server (no dots_session_end stop) and its own
+"launch at startup" entry under ~/.config/autostart cannot double it.
+dots doctor picks it up from the report, as every daemon. The host's
+user-owned autostart.sh got the block pasted. ~/Downloads/boompop-eq.txt:
+an Equalizer APO GraphicEQ line for "Import APO (GraphicEQ)".
