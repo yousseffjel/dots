@@ -151,6 +151,13 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
   Thunar), and thunar-volman still auto-mounts while Thunar is open. Delete
   udiskie's block from an existing `autostart.sh` yourself;
   `sudo xbps-remove udiskie` removes the package.
+- **picom's dimming of unfocused windows.** The 15 percent darkening added
+  in 0.2.0 read as a blur over a remote-desktop session, and the session was
+  smoother with the compositor stopped. Both `config/picom/picom.conf` and
+  its template drop `inactive-dim` and the three focus keys that served it;
+  picom now draws no per-window effect at all. An existing install picks it
+  up on the next wallpaper change, or `pkill -USR1 -x picom` after copying
+  the new file.
 
 ### Fixed
 

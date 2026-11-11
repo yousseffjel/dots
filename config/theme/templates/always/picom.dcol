@@ -71,27 +71,14 @@ frame-opacity = 1.0;
 inactive-opacity-override = false;
 detect-client-opacity = true;
 
-# Dim unfocused windows — the one visible effect, added 2026-10-05 as a
-# PARTIAL DECISION REVERSAL of the 2026-08-07 performance pass (which left
-# picom with nothing to show at all). Chosen as "simple and stable": a
-# darkening pass per inactive window, the same on xrender and glx, with no
-# transparency to hurt terminal contrast. Shadows, rounded corners and blur
-# stay off for the reasons given above and below.
-inactive-dim = 0.15;
-#
-# Focus from dwm's _NET_ACTIVE_WINDOW rather than X FocusIn events: dwm
-# sets it on every focus change, and it is what the bar's title follows.
-use-ewmh-active-win = true;
-#
-# Override-redirect windows count as focused, so they are never dimmed:
-# dwm's own bar and systray, dmenu, dunst notifications and slock are all
-# override-redirect, and a dimmed bar or lock screen would be a bug.
-mark-ovredir-focused = true;
-#
-# A dialog and its parent count as focused together (WM_TRANSIENT_FOR), so
-# opening a file chooser does not dim the window it belongs to. Absent
-# until 2026-10-05 because, with nothing dimmed, it fed no decision.
-detect-transient = true;
+# No per-window effect at all. inactive-dim = 0.15 was the one visible
+# effect from 2026-10-05 to 2026-11-11, with use-ewmh-active-win,
+# mark-ovredir-focused and detect-transient there only to decide what
+# counts as focused for it. Removed by user decision (2026-11-11): the
+# darkening read as a blur over an RDP session, and the session was
+# smoother with the compositor stopped. With nothing dimmed, the three
+# focus keys fed no decision, so they went with it (the 2026-08-07
+# performance-pass reasoning).
 #
 # detect-rounded-corners is deliberately absent. Its own documentation says
 # you turn it on to match `rounded_corners` in conditions — nothing here
