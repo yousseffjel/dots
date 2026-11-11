@@ -5,12 +5,16 @@
 #
 # What is asserted:
 #   * get/available read ActiveProfile from the power-profiles API;
-#   * with no service (a desktop) the menu explains instead of failing
-#     silently, and opens no dmenu;
+#   * with no service (a desktop) the menu is game mode alone;
 #   * the menu marks the current profile, sets the chosen one with the right
 #     GVariant, and leaves an unchanged choice or Escape alone;
 #   * an unknown profile is rejected with no Set, and a refused Set (polkit,
-#     no seat) is an error and a critical notification.
+#     no seat) is an error and a critical notification;
+#   * game mode (dwm-lib-game.sh): on records and changes the profile, picom,
+#     the night light, the idle timers and dunst, in that order with the
+#     notification before the pause; off puts each back and only what was
+#     changed; --auto never undoes a manual mode; a state from another
+#     session is stale; the real dwm-lock and dwm-nightlight siblings run.
 #
 # The fake's output copies real gdbus: a property Get prints `(<'value'>,)`
 # (captured from org.freedesktop.hostname1's Chassis on the dev host), and a
@@ -48,8 +52,18 @@ case "$*" in
 esac'
     fake "$BIN" dmenu 'echo "dmenu <$(tr "\n" "," 2>/dev/null </dev/stdin || cat)>" >>"$LOG"; [[ "${FAKE_PICK:-}" == ESC ]] && exit 1; echo "$FAKE_PICK"'
     fake "$BIN" notify-send 'echo "notify-send $*" >>"$LOG"'
+    # Game mode's tools. pgrep: is picom running (FAKE_PICOM); dunstctl:
+    # paused? (FAKE_PAUSED). xset and gammastep are what the real dwm-lock
+    # and dwm-nightlight siblings call.
+    fake "$BIN" pgrep 'case "$*" in "-x picom") [[ -n "${FAKE_PICOM:-}" ]] ;; *) exit 1 ;; esac'
+    fake "$BIN" pkill 'echo "pkill $*" >>"$LOG"'
+    fake "$BIN" dunstctl 'echo "dunstctl $*" >>"$LOG"; [[ "$1" == is-paused ]] && echo "${FAKE_PAUSED:-false}"; exit 0'
+    fake "$BIN" setsid 'echo "setsid $*" >>"$LOG"'
+    fake "$BIN" xset 'echo "xset $*" >>"$LOG"'
+    fake "$BIN" gammastep 'echo "gammastep $*" >>"$LOG"'
 }
-seal_path "$BIN" tr
+seal_path "$BIN" tr sed head awk cut date mkdir mv rm grep
+STATE="$TMP/state/dots/game-mode/state"
 
 FAILS=0
 check() {
@@ -70,7 +84,10 @@ run() {
     shift
     : >"$LOG"
     RC=0
-    env -i PATH="$BIN" LOG="$LOG" "${envs[@]}" bash "$SUT" "$@" >"$TMP/out" 2>"$TMP/err" || RC=$?
+    # The bus address is the session key (dwm-lib-session.sh); the clock is
+    # pinned at night so the night light is on unless switched off.
+    env -i PATH="$BIN" LOG="$LOG" XDG_STATE_HOME="$TMP/state" DBUS_SESSION_BUS_ADDRESS=unix:test \
+        DWM_NIGHTLIGHT_NOW=23:00 "${envs[@]}" bash "$SUT" "$@" >"$TMP/out" 2>"$TMP/err" || RC=$?
     OUT="$(cat "$TMP/out")"
     ERR="$(cat "$TMP/err")"
 }
@@ -88,14 +105,18 @@ run 'FAKE_PROFILE=x>,) junk (<' -- get
 check "an unexpected gdbus shape is not passed off as a profile" test "$RC" -eq 1
 
 blue "==> a desktop (no service)"
-run FAKE_NO_PPD=1 -- menu
-check "menu fails with a reason" test "$RC" -eq 1
-check "...told to the user, laptops only" logged "power-profiles-daemon, which dots installs on laptops only"
-check "...and opens no dmenu" not_logged "dmenu"
+run FAKE_NO_PPD=1 'FAKE_PICK=  game mode: off' -- menu
+check "the menu is game mode alone" logged "dmenu <  game mode: off,>"
+check "...which enters it with no profile to set" not_logged "gdbus-set"
+check "...the rest applied" logged "xset s off"
+check "...and said so, without a profile" logged "Game mode On: compositor off, no idle lock, focus mode"
+run FAKE_NO_PPD=1 -- game off
+check "off: no profile to put back" not_logged "gdbus-set"
+check "...says so" logged "Game mode Off"
 
 blue "==> the menu"
 run 'FAKE_PICK=  power-saver' --
-check "no argument means the menu" logged "dmenu <  power-saver,* balanced,  performance,>"
+check "no argument means the menu: the profiles, then game mode" logged "dmenu <  power-saver,* balanced,  performance,  game mode: off,>"
 check "the chosen profile is set as a GVariant string" logged "gdbus-set <'power-saver'>"
 check "...and announced" logged "notify-send -a dots -h string:x-dunst-stack-tag:power Power profile power-saver"
 run 'FAKE_PICK=* balanced' -- menu
@@ -116,8 +137,84 @@ check "...and notifies at critical urgency" logged "notify-send -a dots -h strin
 run -- bogus
 check "an unknown command is rejected" test "$RC" -eq 1
 
+blue "==> game mode: on"
+rm -rf "$TMP/state"
+run FAKE_PICOM=1 -- game on
+check "exit 0" test "$RC" -eq 0
+check "profile -> performance, quietly" logged "gdbus-set <'performance'>"
+check "...no 'Power profile' notification of its own" not_logged "Power profile"
+check "picom stopped" logged "pkill -x picom"
+check "night light off (day temperature at night)" logged "gammastep -m randr -P -O 6500 "
+check "idle lock and DPMS off (the real dwm-lock)" logged "xset -dpms"
+check "focus mode on" logged "dunstctl set-paused true"
+check "announced, naming every change" logged "Game mode On: performance, compositor off, no idle lock, focus mode"
+check "...BEFORE dunst is paused, or it would be held back" \
+    test "$(grep -n 'notify-send' "$LOG" | head -1 | cut -d: -f1)" -lt "$(grep -n 'set-paused true' "$LOG" | cut -d: -f1)"
+check "the bar's bell block is told" logged "pkill -RTMIN+12 -x dwmblocks"
+check "the state records what to put back" \
+    grep -qE '^(profile=balanced|picom=1|paused=false|nightlight=on|by=manual|session=bus unix:test)$' "$STATE"
+check "...all six of them" test "$(grep -cE '^(profile=balanced|picom=1|paused=false|nightlight=on|by=manual|session=bus unix:test)$' "$STATE")" -eq 6
+run -- game status
+check "status: on since a time, exit 0" grep -qE '^on since [0-9]{2}:[0-9]{2}$' <<<"$OUT"
+run FAKE_PICOM=1 -- game on
+check "on again: a word, nothing re-applied" logged "Game mode Already on"
+check "...no second Set" not_logged "gdbus-set"
+run 'FAKE_PICK=  game mode: on' -- menu
+check "the menu shows it on" logged "dmenu <  power-saver,* balanced,  performance,  game mode: on,>"
+
+blue "==> game mode: off"
+check "picking it in the menu turned it off" test ! -e "$STATE"
+check "timers re-armed as --daemon sets them" logged "xset s 585 15"
+check "night light back on (night temperature)" logged "gammastep -m randr -P -O 4000 "
+check "picom restarted in its own session, through dwm-picom" logged "setsid -f $DOTS_DIR/config/dwm/bin/dwm-picom start"
+check "focus mode back to what it was" logged "dunstctl set-paused false"
+check "profile back to balanced" logged "gdbus-set <'balanced'>"
+check "announced with the profile" logged "Game mode Off: back to balanced"
+run -- game status
+check "status: off, exit 1" test "$RC:$OUT" = "1:off"
+run -- game off
+check "off when off: a word" logged "Game mode Not on"
+
+blue "==> only what was changed is put back"
+"$BIN/mkdir" -p "$TMP/state/dots/nightlight" && : >"$TMP/state/dots/nightlight/off"
+run FAKE_PROFILE=performance FAKE_PAUSED=true -- game on
+check "already performance: no Set" not_logged "gdbus-set"
+check "picom not running: not stopped" not_logged "pkill -x picom"
+check "night light already off: untouched" not_logged "gammastep"
+check "...and the notification says so" logged "Game mode On: compositor off"
+run FAKE_PROFILE=performance -- game off
+check "no Set on the way out either" not_logged "gdbus-set"
+check "picom was not running: not started" not_logged "setsid"
+check "dunst was paused before: stays paused" logged "dunstctl set-paused true"
+check "night light was off before: left off" not_logged "gammastep"
+rm -f "$TMP/state/dots/nightlight/off"
+
+blue "==> --auto (GameMode's hooks)"
+run -- game on --auto
+check "on --auto: records who" grep -qx 'by=auto' "$STATE"
+run -- game off --auto
+check "off --auto after on --auto: leaves" test ! -e "$STATE"
+run -- game on
+run -- game off --auto
+check "off --auto after a manual on: nothing (the mode you set up stays)" test -e "$STATE"
+check "...not even a notification" not_logged "notify-send"
+run -- game off
+check "a manual off ends it" test ! -e "$STATE"
+run -- game off --auto
+check "off --auto when off: silent" test "$RC" -eq 0
+check "...with no notification" not_logged "notify-send"
+
+blue "==> a stale state"
+run -- game on
+"$BIN/sed" -i 's/^session=.*/session=bus unix:older-login/' "$STATE"
+run -- game status
+check "another login's state reads as off" test "$RC:$OUT" = "1:off"
+check "...and is dropped" test ! -e "$STATE"
+run -- game bogus
+check "an unknown game command is rejected" test "$RC" -eq 1
+
 if [[ $FAILS -eq 0 ]]; then
-    green "✓ dwm-power: reads, switches and refuses as it should"
+    green "✓ dwm-power: reads, switches, refuses, and game mode goes on and off cleanly"
 else
     red "✗ $FAILS check(s) failed"
 fi

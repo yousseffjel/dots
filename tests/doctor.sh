@@ -173,9 +173,9 @@ check "a disabled service fails" row fail install service-ly
 check "...saying the login screen will not start" grep -q "login screen will not start" <<<"$(detail service-ly)"
 tsv
 check "every D4 group: ok" row ok install group-network
-FAKE_DB_GROUPS="probe wheel bluetooth kvm video" tsv
+FAKE_DB_GROUPS="probe wheel bluetooth kvm video gamemode" tsv
 check "not in network: warns, naming the fix" grep -q -- '--only-services' <<<"$(detail group-network)"
-FAKE_DB_GROUPS="probe wheel network bluetooth kvm video" FAKE_SESSION_GROUPS="probe wheel" tsv
+FAKE_DB_GROUPS="probe wheel network bluetooth kvm video gamemode" FAKE_SESSION_GROUPS="probe wheel" tsv
 check "added but not logged in again: says so" grep -q 'log out and back in' <<<"$(detail group-kvm)"
 FAKE_NOGROUP=bluetooth tsv
 check "bluez not installed: the bluetooth group skips" row skip install group-bluetooth
@@ -226,6 +226,16 @@ echo new >"$SB/inst/dwm (deleted)"
 tsv
 check "an identical rebuild is not stale" row ok session builds
 rm -rf "$SB/proc/4242"
+blue "==> game mode (dwm-power game)"
+check "off: ok" row ok session game-mode
+check "gamemode not installed in the sandbox: skips, naming the package" row skip session gamemode
+mkdir -p "$H/.local/state/dots/game-mode"
+printf 'profile=balanced\nsince=21:04\n' >"$H/.local/state/dots/game-mode/state"
+tsv
+check "left on: warns with the time and the way out" \
+    grep -q 'since 21:04.*dwm-power game off' <<<"$(detail game-mode)"
+rm -rf "$H/.local/state/dots/game-mode"
+tsv
 DISPLAY_SET="" tsv
 check "no X: one skip for the whole session section" \
     test "$(grep -c $'\tsession\t' "$SB/out.tsv")" -eq 1

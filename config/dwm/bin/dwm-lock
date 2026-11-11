@@ -7,6 +7,12 @@
 #                       The single line ~/.local/share/dwm/autostart.sh runs.
 #   dwm-lock            lock right now. Super+Shift+l in config/sxhkd/sxhkdrc, and
 #                       dwm-powermenu's Lock entry.
+#   dwm-lock inhibit    no idle lock or blanking until `arm`: X's screensaver
+#                       and DPMS timers off. Game mode (dwm-power) uses the
+#                       pair, so the numbers below stay the one place they
+#                       live. xss-lock keeps running: locking on suspend and
+#                       on the key is unaffected.
+#   dwm-lock arm        the timers back as --daemon set them.
 #
 # WHY xss-lock AND NOT xautolock. xss-lock hooks both X's MIT-SCREEN-SAVER
 # extension and logind (elogind on Void), so the screen also locks on suspend — which
@@ -42,7 +48,7 @@ DPMS_OFF_SECS=660
 DIM_SECS=15
 
 usage() {
-    echo "usage: dwm-lock [--daemon]"
+    echo "usage: dwm-lock [--daemon | inhibit | arm]"
 }
 
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -84,6 +90,19 @@ arm_timers() {
     # separate +dpms call is needed.
     if ! xset dpms 0 0 "$DPMS_OFF_SECS"; then
         yellow "dwm-lock: xset dpms failed — the monitor may not support DPMS"
+    fi
+}
+
+# `xset s off` alone leaves DPMS: X would still power the monitor down at
+# DPMS_OFF_SECS, in the middle of a cut-scene.
+inhibit_timers() {
+    if ! have xset; then
+        yellow "dwm-lock: xset not installed — nothing to inhibit"
+        return 0
+    fi
+    if ! { xset s off && xset -dpms; }; then
+        yellow "dwm-lock: xset failed — is DISPLAY set and X running?"
+        return 1
     fi
 }
 
@@ -147,6 +166,8 @@ fi
 case "${1:-}" in
     "") lock_now ;;
     --daemon) start_daemon ;;
+    inhibit) inhibit_timers ;;
+    arm) arm_timers ;;
     -h | --help) usage ;;
     *)
         red "dwm-lock: unknown argument '$1'"

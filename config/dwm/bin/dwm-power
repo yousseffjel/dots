@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# dwm-power — power profiles: power-saver, balanced, performance (scope-h).
+# dwm-power — power profiles: power-saver, balanced, performance (scope-h),
+# and game mode, a bundle on top of them (dwm-lib-game.sh).
 #
 # Talks to the power-profiles D-Bus API with gdbus (glib2, always installed;
 # doctor-portal.sh uses it too). On a laptop that API is served by
@@ -11,12 +12,18 @@
 # Switching is allowed for the session at the seat with no password
 # (power-profiles-daemon.policy: allow_active yes, elogind's active session).
 # From ssh it is refused, and said so. A desktop has no power-profiles-daemon:
-# the key then explains instead of failing.
+# its menu then offers game mode alone, which needs no profile service.
 #
-# Bound to Super+Shift+p in config/sxhkd/sxhkdrc, and the "profile" entry of
-# dwm-powermenu, which asks `available` first.
+# Game mode (2026-11-02): performance plus the compositor, idle lock, pop-ups
+# and night light out of the way, undone together. GameMode's hooks
+# (config/gamemode/gamemode.ini) enter and leave it around a Lutris game with
+# --auto, which never undoes a mode you entered yourself.
+#
+# Bound to Super+Shift+p in config/sxhkd/sxhkdrc (game mode alone to
+# Super+Shift+g there), and the "profile" entry of dwm-powermenu.
 #
 # usage: dwm-power [menu] | get | set <power-saver|balanced|performance> | available
+#        dwm-power game [on|off|toggle|status] [--auto]
 set -euo pipefail
 
 red() { printf '\033[31m%s\033[0m\n' "$*" >&2; }
@@ -29,7 +36,7 @@ DMENU_OPTS=(-i -fn "$FONT")
 
 usage() {
     local IFS='|'
-    echo "usage: dwm-power [menu] | get | set <${PROFILES[*]}> | available"
+    echo "usage: dwm-power [menu] | get | set <${PROFILES[*]}> | available | game [on|off|toggle|status] [--auto]"
 }
 
 notify() {
@@ -50,8 +57,10 @@ get() {
     printf '%s\n' "$out"
 }
 
+# set_profile <profile> [quiet] — quiet: no notification (game mode sends
+# its own, naming the profile among the rest).
 set_profile() {
-    local want="$1" p ok=0
+    local want="$1" quiet="${2:-}" p ok=0
     for p in "${PROFILES[@]}"; do [[ "$p" == "$want" ]] && ok=1; done
     if ((ok == 0)); then
         red "dwm-power: unknown profile '$want' (${PROFILES[*]})"
@@ -63,24 +72,37 @@ set_profile() {
         notify -u critical "Power profile" "Could not switch to $want"
         return 1
     fi
-    notify "Power profile" "$want"
+    [[ -n "$quiet" ]] || notify "Power profile" "$want"
 }
 
+# Siblings by BASH_SOURCE, with no readlink: ~/.config/dwm/bin is a link to
+# the repo's directory, and bash resolves the file it was given, so the
+# library sits next to this script either way (dwm-lock finds dwm-idle-dim
+# the same way).
+BIN_DIR="${BASH_SOURCE[0]%/*}"
+[[ "$BIN_DIR" == "${BASH_SOURCE[0]}" ]] && BIN_DIR=.
+# shellcheck source=dwm-lib-game.sh
+source "$BIN_DIR/dwm-lib-game.sh"
+
+# The profiles, the current one marked, where a service answers; then game
+# mode with its state. On a desktop (no service) the menu is game mode alone.
 menu() {
-    local cur choice p lines=()
-    if ! cur="$(get)"; then
-        notify "Power profile" "Power profiles need power-profiles-daemon, which dots installs on laptops only (dots drivers)."
-        red "dwm-power: no power-profiles service answers (power-profiles-daemon is installed on laptops only)"
-        return 1
-    fi
+    local cur choice p lines=() grow="game mode: off"
+    cur="$(get)" || cur=""
     for p in "${PROFILES[@]}"; do
+        [[ -n "$cur" ]] || break
         if [[ "$p" == "$cur" ]]; then lines+=("* $p"); else lines+=("  $p"); fi
     done
-    choice="$(printf '%s\n' "${lines[@]}" | dmenu "${DMENU_OPTS[@]}" -l 3 -p "profile>")" || return 0
+    game_is_on && grow="game mode: on"
+    lines+=("  $grow")
+    choice="$(printf '%s\n' "${lines[@]}" | dmenu "${DMENU_OPTS[@]}" -l "${#lines[@]}" -p "profile>")" || return 0
     choice="${choice#\* }"
     choice="${choice#  }"
-    [[ "$choice" == "$cur" ]] && return 0
-    set_profile "$choice"
+    case "$choice" in
+        "$grow") game toggle ;;
+        "$cur") return 0 ;;
+        *) set_profile "$choice" ;;
+    esac
 }
 
 case "${1:-menu}" in
@@ -97,6 +119,7 @@ case "${1:-menu}" in
         set_profile "$2"
         ;;
     available) get >/dev/null ;;
+    game) game "${2:-toggle}" "${3:-}" ;;
     -h | --help) usage ;;
     *)
         red "dwm-power: unknown command '$1'"

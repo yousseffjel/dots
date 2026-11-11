@@ -16,6 +16,9 @@
 #   dwm-nightlight daemon   apply now, then every 60 s (started by autostart)
 #   dwm-nightlight apply    apply once (dwm-brightness calls this)
 #   dwm-nightlight toggle   filter on/off; the brightness is kept (Super+n)
+#   dwm-nightlight on|off   the same, to a known state and with no pop-up
+#                           (game mode, dwm-lib-game.sh, turns it off and
+#                           back on around a game)
 #   dwm-nightlight status   "on 4000K" / "off"
 #
 # The schedule is fixed times, no location lookup: full day temperature from
@@ -44,7 +47,7 @@ BRIGHTNESS_FILE="$STATE_DIR/brightness"
 DIM_FILE="$STATE_DIR/dim"
 
 usage() {
-    echo "usage: dwm-nightlight daemon|apply|toggle|status"
+    echo "usage: dwm-nightlight daemon|apply|toggle|on|off|status"
 }
 
 minutes() { # HH:MM -> minutes since midnight
@@ -167,6 +170,14 @@ toggle() {
     return 0
 }
 
+# set_filter on|off — quiet: the caller announces, or does not.
+set_filter() {
+    mkdir -p "$STATE_DIR"
+    if [[ "$1" == on ]]; then rm -f "$OFF_FLAG"; else : >"$OFF_FLAG"; fi
+    apply || true
+    return 0
+}
+
 status() {
     if [[ -e "$OFF_FLAG" ]]; then echo off; else echo "on $(temperature)K"; fi
 }
@@ -175,6 +186,7 @@ case "${1:-}" in
     daemon) daemon ;;
     apply) apply ;;
     toggle) toggle ;;
+    on | off) set_filter "$1" ;;
     status) status ;;
     -h | --help) usage ;;
     *)

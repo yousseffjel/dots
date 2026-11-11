@@ -189,6 +189,12 @@ tar
 # line here.
 mpv
 nsxiv
+# GameMode: renices a game, and its start/end hooks (config/gamemode/gamemode.ini)
+# enter and leave dots' game mode around a Lutris or Steam game. Without it the
+# mode is Super+Shift+p by hand, so its absence is loud enough for this tier.
+# libgamemode-32bit (32-bit Wine games) is in Void's multilib repo, not main,
+# so it is not listed (rule 4): sudo xbps-install -S void-repo-multilib libgamemode-32bit
+gamemode
 
 # development stack (Node.js is handled by nvm, not xbps — see install-void.sh header)
 neovim

@@ -27,6 +27,16 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
   `lsp-plugins-lv2` and `calf` plugin packs its effects are made of, and
   `autostart.sh` starts it in service mode at login, so its presets apply
   with no window open. See `docs/DESKTOP.md` § Bluetooth audio.
+- **Game mode.** The last row of `Super` + `Shift` + `p`, the key
+  `Super` + `Shift` + `g` on its own, and `dwm-power game on|off|toggle|status`: the performance profile, picom
+  stopped, the idle lock and DPMS off, notifications paused (the bell reads
+  `GAME`) and the night light off, all put back as they were on the way out.
+  GameMode (`gamemode`, now in `extra.lst`, with a deployed
+  `~/.config/gamemode.ini` and the `gamemode` group) enters and leaves it
+  around a Lutris or Steam game. `dwm-lock inhibit|arm` and
+  `dwm-nightlight on|off` are the pieces it is built from. The power menu's
+  `profile` entry now appears on a desktop too. `dots doctor` warns while
+  the mode is on. See `docs/DESKTOP.md` § Game mode.
 - **`dots drivers` installs the GPU's Vulkan driver.** `mesa-vulkan-radeon`
   on AMD, `mesa-vulkan-intel` on Intel from Broadwell on, next to the video
   decoding driver. Without it mpv rendered through OpenGL instead of Vulkan.

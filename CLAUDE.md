@@ -51,12 +51,13 @@ dots/
 │   │                    #  BEFORE compinit runs there — an addition after it is a no-op.
 │   │                    #  There is no functions/ dir; this map claimed one for months.)
 │   ├── tmux/            # tmux.conf, conf.d/, bin/, workflows/
-│   ├── dwm/bin/         # dmenu-driven scripts: dwm-apps (the Super+space launcher), dwm-powermenu, dwm-clipmenu, dwm-wallpaper, dwm-theme, dwm-screenshot, dwm-lock, dwm-brightness, dwm-colorpicker, dwm-display, dwm-osd, dwm-keys, dwm-emoji, dwm-record, dwm-nightlight, dwm-power, dwm-picom (picom backend), dwm-notify (notification centre + focus mode), dwm-audiowatch (redraws VOL/MIC on PipeWire events), dwm-shotkey (Super+a read WITHOUT a key grab, so a browser dropdown survives the screenshot), dwm-shotselect (the region selector: freezes the screen in memory with GDK, you drag on the frozen frame; an open popup's pointer grab is closed with Escape only AFTER it is captured; sh around a Python heredoc; slop is the fallback), dwm-xdg-autostart (~/.config/autostart through dex, once per session, one entry at a time), dwm-sound (event sounds through pw-play; `off`/`on`) + dwm-sound-notify (dunst's [dots_sound] rule script), dwm-idle-dim (xss-lock's notifier: fades the gamma before the idle lock, through dwm-nightlight while its daemon runs), dwm-calendar (the clock's left-click: a GTK 3 calendar, sh around a Python heredoc, PyGObject from extra.lst; yad was rejected for pulling in WebKit)
+│   ├── dwm/bin/         # dmenu-driven scripts: dwm-apps (the Super+space launcher), dwm-powermenu, dwm-clipmenu, dwm-wallpaper, dwm-theme, dwm-screenshot, dwm-lock, dwm-brightness, dwm-colorpicker, dwm-display, dwm-osd, dwm-keys, dwm-emoji, dwm-record, dwm-nightlight, dwm-power (profiles + game mode: `game on|off|toggle|status`, the bundle in dwm-lib-game.sh; GameMode's hooks call it with --auto), dwm-picom (picom backend), dwm-notify (notification centre + focus mode), dwm-audiowatch (redraws VOL/MIC on PipeWire events), dwm-shotkey (Super+a read WITHOUT a key grab, so a browser dropdown survives the screenshot), dwm-shotselect (the region selector: freezes the screen in memory with GDK, you drag on the frozen frame; an open popup's pointer grab is closed with Escape only AFTER it is captured; sh around a Python heredoc; slop is the fallback), dwm-xdg-autostart (~/.config/autostart through dex, once per session, one entry at a time), dwm-sound (event sounds through pw-play; `off`/`on`) + dwm-sound-notify (dunst's [dots_sound] rule script), dwm-idle-dim (xss-lock's notifier: fades the gamma before the idle lock, through dwm-nightlight while its daemon runs), dwm-calendar (the clock's left-click: a GTK 3 calendar, sh around a Python heredoc, PyGObject from extra.lst; yad was rejected for pulling in WebKit)
 │   │                    # (on $PATH via config/zsh/.zshenv — NOT conf.d, which is interactive-only; dwm's autostart needs it)
 │   │                    # dwm-lib-*.sh are SOURCED (644, so dmenu never lists them): -xdg (where screenshot,
 │   │                    #  record and wallpaper.sh save/read), -screenshot (dwm-screenshot's capture half),
 │   │                    #  -monitor (the monitor under the pointer, for screenshot and record),
-│   │                    #  -session (session_key/session_once: once per login, for xdg-autostart and dwm-sound --login)
+│   │                    #  -session (session_key/session_once: once per login, for xdg-autostart and dwm-sound --login),
+│   │                    #  -game (game mode: what it changes, what it recorded to put back, stale across logins)
 │   ├── sxhkd/           # sxhkdrc — media/volume/brightness/screenshot/lock/theme keys (dwm keeps window management)
 │   ├── alacritty/       # main terminal; alacritty.toml imports the engine's cached palette
 │   ├── starship/        # starship.toml — prompt; themed via a spliced [palettes.dots] table
@@ -76,6 +77,8 @@ dots/
 │   │                    #  stage (install-services-maint.sh, sudo, SYSFILE rows); never linked, never in symlinks.sh
 │   ├── xdg-desktop-portal/ # portals.conf — names the gtk backend (a dwm session sets no XDG_CURRENT_DESKTOP); symlinked
 │   ├── dunst/, picom/   # base configs — COPIED by the installer, never symlinked (theming engine rewrites them)
+│   ├── gamemode/        # gamemode.ini — COPIED to ~/.config/gamemode.ini (gamemoded reads a FILE there, so
+│   │                    #  symlinks.sh cannot link it); its start/end hooks run `dwm-power game on|off --auto`
 │   └── theme/templates/ # .dcol templates: always/ (every wallpaper change), theme/ (theme switch only)
 │                        # NOTE: there is deliberately no config/fastfetch/ or config/gtk-3.0/ —
 │                        # those two configs are written ONLY by their templates (see docs/THEMING.md)
@@ -302,7 +305,9 @@ Landed so far: the checker, `packages/laptop.lst`, the real backlight in
 `dwm-brightness` (block lamp `󰛨` vs sun `󰃟`; the words `BL`/`GAMMA` until the 2026-10-22 icon bar), the battery block with
 low/critical alerts (`dwm-battery`, no daemon), and the touchpad snippet
 (`config/xorg/`, an Xorg InputClass, not xinput), and power profiles
-(`dwm-power`, which talks to the profiles D-Bus API with gdbus; served by
+(`dwm-power`, which talks to the profiles D-Bus API with gdbus — and since
+2026-11-02 carries **game mode**, a bundle on top of the three profiles,
+which power-profiles-daemon cannot extend: `docs/DESKTOP.md` § Game mode; served by
 `power-profiles-daemon` and its runit service — `tuned-ppd` before the Void
 port). All five scope-h slots are done
 (`.claude/tasks/scope-h-laptop-support.md`). There is no laptop to verify

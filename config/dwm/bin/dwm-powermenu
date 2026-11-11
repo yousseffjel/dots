@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # dwm-powermenu — dmenu-driven power/session menu (lock/logout/suspend/reboot/shutdown,
-# plus a power "profile" entry on a laptop with power-profiles-daemon — dwm-power).
+# plus "profile": power profiles and game mode — dwm-power).
 # Colors/font mirror suckless/dwm/config.def.h's dmenucmd theme.
 set -euo pipefail
 
 # --help answers before anything opens a menu (tests/dwm-help.sh).
 case "${1:-}" in
     -h | --help)
-        echo "usage: dwm-powermenu — lock, logout, suspend, reboot, shutdown, and power profile on a laptop (Super+Shift+x)"
+        echo "usage: dwm-powermenu — lock, logout, suspend, reboot, shutdown, and power profile / game mode (Super+Shift+x)"
         exit 0
         ;;
 esac
@@ -25,12 +25,10 @@ confirm() {
     [[ "$answer" == "yes" ]]
 }
 
-entries=(lock logout suspend reboot shutdown)
-# "profile" only where a power-profiles service answers: power-profiles-daemon,
-# which dots installs on laptops only (scope-h). A desktop's menu is unchanged.
-if command -v dwm-power >/dev/null 2>&1 && dwm-power available 2>/dev/null; then
-    entries+=(profile)
-fi
+# "profile" everywhere since game mode (2026-11-02): dwm-power's menu offers
+# the profiles where power-profiles-daemon answers (laptops, scope-h) and
+# game mode on any machine. Until then the entry needed `dwm-power available`.
+entries=(lock logout suspend reboot shutdown profile)
 choice=$(printf '%s\n' "${entries[@]}" \
     | dmenu "${DMENU_OPTS[@]}" -l "${#entries[@]}" -p "power>") || exit 0
 

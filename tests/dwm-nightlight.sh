@@ -7,7 +7,8 @@
 #   * the schedule: day, night, both ramps and their boundaries;
 #   * every apply passes -P (without it each one-shot compounds on the last
 #     ramp) and the stored brightness as -b B:B, clamped, 100% by default;
-#   * toggle flips the filter and keeps the brightness;
+#   * toggle flips the filter and keeps the brightness; on/off set a known
+#     state (game mode);
 #   * while the daemon runs, dwm-brightness reads and writes the stored
 #     level and applies through dwm-nightlight, never xrandr; without it,
 #     xrandr as before;
@@ -130,6 +131,18 @@ NOW=23:00 run "$NL" toggle
 check "on again: night temperature" logged '-O 4000 '
 NOW=23:00 run "$NL" status
 check "status says on 4000K" test "$OUT" = "on 4000K"
+
+blue "on / off (game mode)"
+NOW=23:00 run "$NL" off
+check "off: day temperature at night" logged '-O 6500 '
+run "$NL" status
+check "off: status says off" test "$OUT" = off
+NOW=23:00 run "$NL" off
+check "off when off: still off, no error" test "$RC:$OUT" = "0:"
+NOW=23:00 run "$NL" on
+check "on: night temperature" logged '-O 4000 '
+NOW=23:00 run "$NL" status
+check "on: status says on 4000K" test "$OUT" = "on 4000K"
 
 blue "dwm-brightness while the daemon runs"
 echo 70 >"$STATE/brightness"

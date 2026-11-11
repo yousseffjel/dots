@@ -552,12 +552,20 @@ calls `slock` directly instead, so the key never silently does nothing.
 
 | Keys | Action |
 | --- | --- |
-| `Super` + `Shift` + `p` | Power profile menu: power-saver, balanced or performance, with the current one marked |
+| `Super` + `Shift` + `p` | Power profile menu: power-saver, balanced or performance, with the current one marked, and game mode on or off |
+| `Super` + `Shift` + `g` | Game mode on / off |
 
-Laptops only. dots installs `power-profiles-daemon` there, and the power
-menu (`Super` + `Shift` + `x`) gains a `profile` entry wherever a profile
-service answers. On a desktop the key says profiles need
-`power-profiles-daemon` instead of doing nothing.
+The profiles are laptops only: dots installs `power-profiles-daemon` there.
+The power menu (`Super` + `Shift` + `x`) has the same `profile` entry. On a
+desktop the menu offers game mode alone.
+
+**Game mode** is the last row, and `Super` + `Shift` + `g` flips it
+directly: it switches to performance, stops the
+compositor, turns the idle lock and screen blanking off, pauses
+notifications (the bell reads `GAME`) and turns the night light off, and
+picking it again puts every one of those back as it was. A game run through
+GameMode (Lutris's option, or `gamemoderun`) enters and leaves it by itself,
+unless you entered it first. See `docs/DESKTOP.md` § Game mode.
 
 ### Notifications
 

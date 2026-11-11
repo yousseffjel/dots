@@ -140,7 +140,9 @@ A desktop behaves exactly as it always did. On a laptop:
   power-saver, balanced and performance. Switching needs no password for
   whoever is logged in at the machine (its polkit rule, with elogind's
   active session); from ssh it is refused, and the menu says so. `dots
-  uninstall` disables the service only if dots enabled it.
+  uninstall` disables the service only if dots enabled it. The menu's last
+  row is **game mode**, which works on a desktop too: `docs/DESKTOP.md`
+  § Game mode.
 
 dots does not suspend or hibernate at a critical battery level itself; that
 remains elogind's and your choice.

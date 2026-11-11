@@ -83,3 +83,28 @@ check_sounds() {
         report ok "$s" sounds "desktop sounds are on: login, notifications, volume keys and screenshots"
     fi
 }
+
+# Game mode (dwm-power game, dwm-lib-game.sh) left on costs the compositor,
+# the idle lock and every pop-up; its state file is the record. GameMode's
+# own side: gamemoded installed (packages/extra.lst) and its config deployed,
+# or Lutris cannot enter the mode by itself.
+check_game_mode() {
+    local s=session state ini since
+    # Per session, like the rest of the section: nothing to say without X.
+    [[ -n "${DISPLAY:-}" ]] || return 0
+    state="${XDG_STATE_HOME:-$HOME/.local/state}/dots/game-mode/state"
+    ini="${XDG_CONFIG_HOME:-$HOME/.config}/gamemode.ini"
+    if [[ -f "$state" ]]; then
+        since="$(sed -n 's/^since=//p' "$state" | head -n1)"
+        report warn "$s" game-mode "game mode is on${since:+ since $since}: no compositor, no idle lock, pop-ups held — dwm-power game off"
+    else
+        report ok "$s" game-mode "game mode is off"
+    fi
+    if ! command -v gamemoded >/dev/null 2>&1; then
+        report skip "$s" gamemode "gamemode is not installed: a game cannot enter game mode by itself, only Super+Shift+p does — sudo xbps-install gamemode"
+    elif [[ ! -f "$ini" ]]; then
+        report warn "$s" gamemode "no $ini: GameMode runs, but no game enters game mode — scripts/install-void.sh --only-restore"
+    else
+        report ok "$s" gamemode "gamemode is installed and $ini hooks it to game mode"
+    fi
+}

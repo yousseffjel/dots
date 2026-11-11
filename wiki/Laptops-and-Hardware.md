@@ -75,7 +75,8 @@ A desktop behaves exactly as before. On a laptop:
   once after it is first written. Edit that file to change a setting; dots never overwrites an edited copy.
 - **Power profiles.** `Super` + `Shift` + `p`, or *profile* in the power menu, switches between power-saver,
   balanced and performance. The choice survives a reboot. It needs no password at the machine, and is refused over
-  ssh.
+  ssh. The last row is **game mode**, which a desktop gets too: see
+  [Using the Desktop](Using-the-Desktop#game-mode).
 
 dots does not suspend or hibernate at a critical battery level itself. That remains elogind's job, and your choice.
 

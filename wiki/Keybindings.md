@@ -95,7 +95,8 @@ With the mouse: `Super` + left-drag moves a window (a tiled one drops into anoth
 | --- | --- |
 | `Super` + `Shift` + `l` | Lock the screen |
 | `Super` + `Shift` + `x` | Power menu |
-| `Super` + `Shift` + `p` | Power profile menu (laptops) |
+| `Super` + `Shift` + `p` | Power profile menu (laptops), and game mode on / off |
+| `Super` + `Shift` + `g` | Game mode on / off |
 | `Super` + `Shift` + `Escape` | Quit dwm (log out) |
 | `Super` + `Ctrl` + `Shift` + `q` | Restart dwm in place; windows and tags are kept |
 | `Super` + `Ctrl` + `r` | Reload the sxhkd hotkeys |

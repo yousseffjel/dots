@@ -262,6 +262,42 @@ Not yad, which scope K first chose: on Void yad depends on `libwebkit2gtk41`
 (122 MB) for its HTML dialog, and zenity on webkitgtk 6.0. The script needs
 nothing the desktop does not already have but python3-gobject (671 KB).
 
+## Game mode
+
+`Super` + `Shift` + `p` ends with **game mode: off** (or **on**), and
+`Super` + `Shift` + `g` flips it without the menu. Either one switches the
+power profile to performance where there is one, stops picom, turns the idle
+lock and DPMS off, pauses notifications (the bell shows a controller and
+`GAME`) and turns the night light off. Picking it again puts
+each of those back exactly as it was: the profile you had, picom only if it
+was running, the night light only if it was on. From a terminal,
+`dwm-power game on|off|toggle|status` is the same. `dots doctor` warns while it is on.
+
+Why these. A fullscreen window is still composited here (`unredir-if-possible`
+is off since the slock white-screen bug), so stopping picom is the one real
+frame-time win on this desktop. A controller gives X no input, so without
+the timers off slock would take the game over after ten minutes.
+
+**GameMode** (`gamemode`, `packages/extra.lst`) does the rest for the game
+itself: it is reniced and given I/O priority. Its config, deployed as a copy
+to `~/.config/gamemode.ini`, hooks it to this mode: a game started with
+GameMode enters game mode on launch and leaves it on exit. In Lutris, turn on
+**Feral GameMode** in a game's System options or the global preferences; in
+Steam, `gamemoderun %command%` as the launch option. A mode you entered by
+hand before the game stays on when the game exits; only the hooks' own
+entry is undone. The services stage adds you to the `gamemode` group (its
+polkit rule and the renice limit; log out and back in once). GameMode's own
+screensaver inhibit talks to a D-Bus service nothing in this session
+answers, so it is off in the shipped config and `dwm-lock inhibit` does that
+job. 32-bit Wine games would also want `libgamemode-32bit`, which is in
+Void's multilib repository, not main, so dots does not install it; without
+it the game runs, with a preload warning on its console.
+
+On an APU the CPU and GPU share one power budget, so a forced performance
+profile can cost frames rather than add them. If a game runs worse in game
+mode, leave the profile on balanced: everything else in the mode is
+independent of it.
+
 ## Hidden pointer
 
 The mouse pointer hides after 5 seconds without moving, so it never sits over

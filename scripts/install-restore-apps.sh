@@ -214,6 +214,10 @@ restore_apps() {
         "$data_home/applications/dots-nvim.desktop"
     deploy_app_file "$DOTS_DIR/config/applications/dots-st.desktop" \
         "$data_home/applications/dots-st.desktop"
+    # gamemoded reads $XDG_CONFIG_HOME/gamemode.ini — a file, not a directory,
+    # so symlinks.sh (directories only) cannot link it. Its hooks enter and
+    # leave game mode around a game (config/gamemode/gamemode.ini).
+    deploy_app_file "$DOTS_DIR/config/gamemode/gamemode.ini" "$conf_home/gamemode.ini"
 
     # Re-paint the wallpaper and put the brightness back after every
     # autorandr switch. Copied like the rest, for a different reason:

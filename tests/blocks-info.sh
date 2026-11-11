@@ -12,8 +12,9 @@
 #     unpowered, the connect icon and count, the plain icon with none; left
 #     opens blueman-manager;
 #   * notification button (dwm-dnd): always visible — bell + history count,
-#     FOCUS + held count while paused; right toggles and the same run renders
-#     the new state, left opens dwm-notify;
+#     FOCUS + held count while paused, GAME while game mode holds the pause;
+#     right toggles and the same run renders the new state, left opens
+#     dwm-notify;
 #   * block_bin prefers PATH, falls back to ~/.config/dwm/bin, fails cleanly;
 #     block_term fails cleanly with no terminal at all, and the class it
 #     gives a terminal is one config.def.h's rules[] floats.
@@ -113,6 +114,11 @@ check "paused, nothing held: FOCUS" is "󰂛 FOCUS"
 echo 2 >"$SB/waiting"
 block dwm-dnd
 check "paused: FOCUS and the count held back" is "󰂛 FOCUS 2"
+mkdir -p "$SB/home/.local/state/dots/game-mode"
+: >"$SB/home/.local/state/dots/game-mode/state"
+block dwm-dnd
+check "paused by game mode: GAME behind a controller, and the count" is "󰊖 GAME 2"
+rm -rf "$SB/home/.local/state/dots/game-mode"
 block dwm-dnd 3
 check "right: toggles focus mode" logged "dunstctl set-paused toggle"
 check "right: the same run renders the new state" is "󰂚 3"

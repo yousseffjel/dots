@@ -2,7 +2,9 @@
 # Notification button: a bell and the number of notifications in dunst's
 # history while they flow, a crossed bell and FOCUS while dunst is paused
 # (focus mode = do not disturb), plus the count it is holding back, if any.
-# Always visible, so it is the one place to click.
+# Always visible, so it is the one place to click. While game mode is on
+# (dwm-power game; it pauses dunst) the word is GAME behind a controller,
+# so the bar says why the pop-ups stopped and that the idle lock is off.
 #
 #   left-click   the notification centre (config/dwm/bin/dwm-notify menu)
 #   right-click  focus mode on/off
@@ -33,6 +35,10 @@ util="${0%/*}/dwm-blockutil"
 DUNST_TIMEOUT=2
 ICON_BELL="󰂚"
 ICON_FOCUS="󰂛"
+ICON_GAME="󰊖"
+# dwm-lib-game.sh's state file; it is this session's, or stale, which only
+# dwm-power can tell. Read, never judged: the mode itself is a dwm-power matter.
+GAME_STATE="${XDG_STATE_HOME:-$HOME/.local/state}/dots/game-mode/state"
 
 command -v dunstctl >/dev/null 2>&1 || exit 0
 
@@ -52,7 +58,11 @@ case "$paused" in
 true)
 	held=$(timeout "$DUNST_TIMEOUT" dunstctl count waiting 2>/dev/null)
 	[ "${held:-0}" -gt 0 ] 2>/dev/null || held=
-	printf '%s%s FOCUS%s%s\n' "$STATUS_MUTED" "$ICON_FOCUS" "$STATUS_RESET" "${held:+ $held}"
+	if [ -f "$GAME_STATE" ]; then
+		printf '%s%s GAME%s%s\n' "$STATUS_MUTED" "$ICON_GAME" "$STATUS_RESET" "${held:+ $held}"
+	else
+		printf '%s%s FOCUS%s%s\n' "$STATUS_MUTED" "$ICON_FOCUS" "$STATUS_RESET" "${held:+ $held}"
+	fi
 	;;
 false)
 	count=$(timeout "$DUNST_TIMEOUT" dunstctl count history 2>/dev/null)

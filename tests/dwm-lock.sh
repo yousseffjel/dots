@@ -11,6 +11,8 @@
 #   * a manual lock goes through `loginctl lock-session` while the daemon is
 #     up, falls back to slock when that fails or the daemon is down, and
 #     never calls loginctl when the daemon is down (a silent no-op);
+#   * inhibit turns the screensaver and DPMS off, arm puts --daemon's timers
+#     back (game mode, dwm-lib-game.sh);
 #   * extra arguments are rejected before anything runs.
 #
 # SAFETY: every tool is a fake on a sealed PATH. A real slock would lock the
@@ -131,6 +133,15 @@ run all --
 check "daemon down: slock directly, loginctl never called" "$(calls)" "slock ;"
 run no-slock --
 if [[ $RC -ne 0 && "$ERR" == *"slock is not installed"* ]]; then pass "no daemon, no slock: fails loudly"; else fail "no slock: rc=$RC"; fi
+
+blue "==> inhibit / arm (game mode)"
+run all -- inhibit
+check "inhibit: screensaver off AND DPMS off (DPMS alone would still blank mid-game)" "$(calls)" "xset s off;xset -dpms;"
+check "inhibit: no locker started or stopped" "$RC" 0
+run all -- arm
+check "arm: the timers exactly as --daemon sets them" "$(calls)" "xset s 585 15;xset s noblank;xset s noexpose;xset dpms 0 0 660;"
+run no-xset -- inhibit
+check "inhibit without xset: warns, exit 0" "$RC" 0
 
 blue "==> arguments"
 run all -- --daemon --transfer-sleep-lock

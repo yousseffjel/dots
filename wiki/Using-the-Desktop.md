@@ -94,6 +94,19 @@ full night (4000 K) from 20:00 to 06:00, with a gradual change in between. There
 times, edit the constants at the top of `config/dwm/bin/dwm-nightlight`. Left-clicking the brightness block toggles
 it too.
 
+## Game mode
+
+The last row of `Super` + `Shift` + `p` is **game mode**, and `Super` + `Shift` + `g` flips it directly. It
+switches to the performance profile (on a laptop), stops the compositor, turns the idle lock and screen blanking
+off, pauses notifications (the bell reads `GAME`) and turns the night light off. Pick it again and each goes back
+exactly as it was. `dwm-power game on|off|toggle|status` does the same from a terminal, and `dots doctor` warns
+while it is on.
+
+A game started with **GameMode** enters and leaves it by itself: turn on *Feral GameMode* in Lutris (a game's
+System options, or the preferences), or use `gamemoderun %command%` in Steam. A mode you turned on by hand stays
+on when the game exits. Details and the reasoning:
+[docs/DESKTOP.md](https://github.com/YoussefFjel/dots/blob/main/docs/DESKTOP.md).
+
 ## Lock and idle
 
 `Super` + `Shift` + `l` locks the screen. When idle, the screen fades to 40% at 9 min 45 s (any input brings it

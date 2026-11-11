@@ -4,8 +4,8 @@
 # the three with real logic (brightness, lock, screenshot) have their own.
 #
 # What is asserted:
-#   * powermenu maps every entry to the right action (a "profile" entry only
-#     where dwm-power says a power-profiles service answers), routes Lock through
+#   * powermenu maps every entry to the right action (a "profile" entry on
+#     every machine since game mode, 2026-11-02), routes Lock through
 #     dwm-lock (not slock), asks before reboot/shutdown and does nothing on
 #     "no" or on Escape;
 #   * powermenu and clipmenu pass NO colour flags (-nb/-nf/-sb/-sf) to dmenu,
@@ -117,10 +117,8 @@ run "$P" FAKE_MENU=ESC --
 if [[ $RC -eq 0 && -z "$(actions)" ]]; then pass "Escape at the menu: exit 0, nothing"; else fail "menu escape: rc=$RC"; fi
 if grep -qE -- '-(nb|nf|sb|sf) ' "$LOG" 2>/dev/null; then fail "powermenu passes colour flags"; else pass "no -nb/-nf/-sb/-sf (the X-resource theme wins)"; fi
 run "$P" FAKE_MENU=lock --
-if grep -q '<lock,logout,suspend,reboot,shutdown,>' "$LOG"; then pass "offers exactly lock/logout/suspend/reboot/shutdown"; else fail "entries: $(cat "$LOG")"; fi
-run "$P" FAKE_PPD=1 FAKE_MENU=lock --
-if grep -q '<lock,logout,suspend,reboot,shutdown,profile,>' "$LOG"; then pass "with a power-profiles service: a profile entry too"; else fail "laptop entries: $(cat "$LOG")"; fi
-run "$P" FAKE_PPD=1 FAKE_MENU=profile --
+if grep -q '<lock,logout,suspend,reboot,shutdown,profile,>' "$LOG"; then pass "offers lock/logout/suspend/reboot/shutdown/profile — profile on a desktop too, for game mode"; else fail "entries: $(cat "$LOG")"; fi
+run "$P" FAKE_MENU=profile --
 check "profile -> dwm-power" "$(actions)" "dwm-power ;"
 
 blue "==> dwm-clipmenu"

@@ -62,33 +62,33 @@ run() {
 
 printf '\033[34m%s\033[0m\n' "==> a fresh user (install-live.sh: wheel only)"
 run
-check "one usermod for all four" test "$(cat "$LOG")" = "usermod -aG network,bluetooth,kvm,video ysf"
+check "one usermod for all five" test "$(cat "$LOG")" = "usermod -aG network,bluetooth,kvm,video,gamemode ysf"
 check "re-login reminder" said "log out and back in"
 
 printf '\033[34m%s\033[0m\n' "==> already in some"
-FAKE_GROUPS="ysf wheel network kvm video" run
+FAKE_GROUPS="ysf wheel network kvm video gamemode" run
 check "only the missing one" test "$(cat "$LOG")" = "usermod -aG bluetooth ysf"
 
 printf '\033[34m%s\033[0m\n' "==> already in all"
-FAKE_GROUPS="ysf wheel network bluetooth kvm video" run
+FAKE_GROUPS="ysf wheel network bluetooth kvm video gamemode" run
 check "no usermod" test ! -s "$LOG"
 check "no reminder" not_said "log out and back in"
 
 printf '\033[34m%s\033[0m\n' "==> bluez not installed: no bluetooth group"
 FAKE_NOGROUP=bluetooth run
 check "skipped with a reason" said "skip    group bluetooth does not exist"
-check "never passed to usermod" test "$(cat "$LOG")" = "usermod -aG network,kvm,video ysf"
+check "never passed to usermod" test "$(cat "$LOG")" = "usermod -aG network,kvm,video,gamemode ysf"
 
 printf '\033[34m%s\033[0m\n' "==> usermod fails"
 rc=0
 FAKE_FAIL=1 run || rc=$?
 check "not fatal" test "$rc" -eq 0
-check "says what to run" said "run:  sudo usermod -aG network,bluetooth,kvm,video ysf"
+check "says what to run" said "run:  sudo usermod -aG network,bluetooth,kvm,video,gamemode ysf"
 
 printf '\033[34m%s\033[0m\n' "==> --dry-run"
 DRY_RUN=1 run
 check "no usermod" test ! -s "$LOG"
-check "says what it would run" said "(dry-run) would run: usermod -aG network,bluetooth,kvm,video ysf"
+check "says what it would run" said "(dry-run) would run: usermod -aG network,bluetooth,kvm,video,gamemode ysf"
 
 if [[ $FAILS -eq 0 ]]; then
     printf '\033[32m%s\033[0m\n' "✓ user groups: added once, together, never fatal"

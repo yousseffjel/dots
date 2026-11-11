@@ -106,6 +106,7 @@ check_session
 check_notifications
 check_keyring
 check_sounds
+check_game_mode
 check_theme
 check_portal
 check_qt
