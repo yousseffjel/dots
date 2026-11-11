@@ -60,6 +60,11 @@ Most configs are **symlinks into the repo**, so editing them edits `~/dots` dire
 these directories into `~/.config`: `alacritty`, `dwm`, `fontconfig`, `mpv`, `starship`, `sxhkd`, `tmux`,
 `xdg-desktop-portal` and `zsh` (zsh reads it through `ZDOTDIR`, set in `~/.zshenv`).
 
+Shell additions that belong to one machine only, such as an alias for a server you
+connect to from work, go in `~/.config/zsh/local.zsh`. `.zshrc` sources it last when it
+exists, and git ignores it, so it never lands in a commit. `syl` opens it and `src`
+reloads the shell.
+
 Some files are **copied** instead, because the program or the theming engine rewrites them: dunst's and picom's
 configs, Thunar's settings and `~/.config/mimeapps.list`. Edit those in place.
 

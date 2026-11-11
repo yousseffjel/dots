@@ -5,6 +5,7 @@ alias n='nvim'
 alias sn='sudo -E nvim'
 alias src='exec zsh'                    # reload shell
 alias sys='nvim "$ZDOTDIR/.zshrc"'
+alias syl='nvim "$ZDOTDIR/local.zsh"'    # this machine's own aliases (untracked)
 
 # eza replaces ls
 if (( $+commands[eza] )); then

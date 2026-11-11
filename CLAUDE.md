@@ -45,7 +45,8 @@ right vs. what's already stale.
 ```
 dots/
 ├── config/
-│   ├── zsh/             # zsh config: .zshrc, .zshenv, conf.d/, completions/
+│   ├── zsh/             # zsh config: .zshrc, .zshenv, conf.d/, completions/, + local.zsh (gitignored,
+│   │                    #  sourced LAST by .zshrc when present: this host's own aliases; 2026-11-11)
 │   │                    # (completions/ holds _dots; fpath is extended in conf.d/30-zinit.zsh
 │   │                    #  BEFORE compinit runs there — an addition after it is a no-op.
 │   │                    #  There is no functions/ dir; this map claimed one for months.)

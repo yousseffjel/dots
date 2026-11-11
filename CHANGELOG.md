@@ -126,6 +126,9 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
 - **Save a monitor layout from `Super+Shift+d`.** Its new last entry, "save
   this layout as a profile", names and saves the current arrangement with
   autorandr; plugging the same screens in again restores it.
+- **A place for this machine's own aliases.** `.zshrc` sources
+  `~/.config/zsh/local.zsh` last, when it exists. The file is gitignored,
+  so a host-only alias or export never ends up in a commit; `syl` opens it.
 
 ### Changed
 

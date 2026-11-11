@@ -11,3 +11,9 @@ for _f in "$ZDOTDIR"/conf.d/*.zsh(N); do
   source "$_f"
 done
 unset _f
+
+# Machine-local additions — aliases and settings for this host only. The
+# file is gitignored (config/zsh is linked into ~/.config, so it lives in
+# the clone without being tracked). Sourced last, so it can override
+# anything conf.d set.
+[[ -r "$ZDOTDIR/local.zsh" ]] && source "$ZDOTDIR/local.zsh"
