@@ -53,6 +53,20 @@ dots wallpaper --login-random on     # a new random wallpaper at every login
 
 See [Theming](Theming) for both.
 
+### `dots appimage`
+
+Put an AppImage in the `Super` + `space` menu, or take it out. `install` moves the file to
+`~/Applications/<name>.AppImage` and writes its entry and icon; a newer file installed later replaces it.
+
+```sh
+dots appimage install ~/Downloads/Foo-1.2-x86_64.AppImage
+dots appimage install ~/Downloads/Foo-1.2-x86_64.AppImage --name foo
+dots appimage list
+dots appimage remove foo
+```
+
+See [Using the Desktop](Using-the-Desktop#appimages).
+
 ### `dots login-theme`
 
 Give the ly login screen a static theme's colours. It needs sudo.

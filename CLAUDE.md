@@ -174,6 +174,9 @@ dots/
 │   │                           #  0.2.0-to-0.3.0.sh is a no-op, still REQUIRED: migrate.sh stops at a missing step;
 │   │                           #  0.4.0-to-0.5.0.sh removes the vendored nsxiv build its manifest row records)
 │   ├── update.sh               # `dots update`: refuse if unsafe, git pull --ff-only, then re-run install-void.sh
+│   ├── appimage.sh             # `dots appimage install|list|remove`: an AppImage into ~/Applications/<name>.AppImage
+│   │                           # + appimage-<name>.desktop + icon, read out of the file (--appimage-extract, no FUSE);
+│   │                           # appimage-entry.sh (sourced) is the .desktop half. NOT in the manifest: user's apps
 │   ├── drivers.sh              # `dots drivers`: GPU VA-API driver, kernel-requested firmware, microcode, fwupd;
 │   │                           # NVIDIA REPORT-ONLY (user decision 2026-10-13). Logic in drivers-lib.sh +
 │   │                           # drivers-{detect,gpu,firmware,laptop}.sh, which install-pkg-repos.sh also sources.

@@ -53,8 +53,8 @@ _dots() {
             done
             (( ${#flags} )) && _values 'option' ${(u)flags}
 
-            # Positional arguments differ per subcommand, and only these two
-            # take one at all.
+            # Positional arguments differ per subcommand, and only these
+            # three take one at all.
             case ${words[1]} in
                 theme)
                     local -a themes
@@ -63,6 +63,19 @@ _dots() {
                     ;;
                 wallpaper)
                     _files -g '*.(jpg|jpeg|png|webp|bmp|JPG|JPEG|PNG|WEBP|BMP)'
+                    ;;
+                appimage)
+                    # An action first; then a file for install, an installed
+                    # name (the first column of `list`) for remove.
+                    local -a names
+                    case ${words[2]} in
+                        install) _files -g '*.(AppImage|appimage)' ;;
+                        remove)
+                            names=( ${(f)"$(_call_program dots-appimages dots appimage list 2>/dev/null | cut -d' ' -f1)"} )
+                            (( ${#names} )) && _describe -t dots-appimages 'installed AppImage' names
+                            ;;
+                        *) _values 'action' install list remove ;;
+                    esac
                     ;;
             esac
             ;;

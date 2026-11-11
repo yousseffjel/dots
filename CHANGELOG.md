@@ -37,6 +37,13 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
   `dwm-nightlight on|off` are the pieces it is built from. The power menu's
   `profile` entry now appears on a desktop too. `dots doctor` warns while
   the mode is on. See `docs/DESKTOP.md` § Game mode.
+- **`dots appimage install|list|remove`.** An AppImage goes to
+  `~/Applications/<name>.AppImage` with a menu entry and icon read out of
+  the file itself, so it is in `Super` + `space` at once, with its MIME
+  types and link handlers kept for Thunar; a newer file installed later
+  replaces it under the same name. `install` warns when `libfuse.so.2` is
+  missing. Nothing is written to the manifest: `dots uninstall` leaves
+  them. See `docs/DESKTOP.md` § AppImages.
 - **`dots drivers` installs the GPU's Vulkan driver.** `mesa-vulkan-radeon`
   on AMD, `mesa-vulkan-intel` on Intel from Broadwell on, next to the video
   decoding driver. Without it mpv rendered through OpenGL instead of Vulkan.

@@ -143,6 +143,50 @@ there for something `autostart.sh` already starts (an `lxpolkit.desktop` of
 your own, say) starts a second copy. One of yours for nm-applet or
 blueman-applet starts it, which is how to have the tray icon back.
 
+## AppImages
+
+An AppImage is one executable file with the app and its libraries inside.
+Nothing installs it: it runs from wherever it is. `Super` + `space` lists
+`.desktop` entries, so an AppImage shows up there once it has one, and
+**`dots appimage`** writes it:
+
+```sh
+dots appimage install ~/Downloads/ProtonUp-Qt-2.16.0-x86_64.AppImage
+dots appimage list
+dots appimage remove protonup-qt
+```
+
+`install` **moves** the file to `~/Applications/<name>.AppImage` and makes
+it executable. The name is the app's own (`protonup-qt`, `ente-auth`), with
+no version in it, so installing a newer file later replaces the old one and
+the entry stays; `--name <name>` chooses it. It reads the entry and icon the
+AppImage carries (`--appimage-extract`, which needs no FUSE) and writes
+`~/.local/share/applications/appimage-<name>.desktop` with `Exec` pointing
+at the real file (the bundled one works only inside the image), the icon
+under `~/.local/share/icons/hicolor/<size>/apps/`, and the app's categories,
+MIME types and link handlers, so Thunar's "Open with" and `enteauth://`
+links work as the app intended. dmenu shows no icons; Thunar and the
+notification centre do. `remove` deletes those three paths. `--dry-run`
+on either says what it would do.
+
+**Updating:** `dots appimage install` the new file. Its name resolves to
+the same `<name>`, so it replaces the old one in place.
+
+**Running one needs `libfuse.so.2`** (`fuse` in `packages/extra.lst`,
+installed by default). Without it, newer AppImages extract themselves to
+`/tmp` on every start and older ones fail; `install` warns when the library
+is missing. An AppImage runs unsandboxed with your user's rights, and
+`--appimage-extract` runs its runtime, so install only files you would run
+anyway.
+
+**Nothing here goes in the install manifest.** These are your apps, and
+`dots uninstall` leaves `~/Applications` and the entries alone.
+
+**A black window at first start** is usually the keyring: an app that
+stores a login (Ente Auth, say) stops before it draws when
+`gnome-keyring` is missing or locked. `dots doctor` has a check for it; see
+§ Keyring above.
+
 ## Sounds
 
 The desktop makes the sounds a desktop environment makes, from the

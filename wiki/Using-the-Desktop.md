@@ -133,6 +133,14 @@ Flathub is added to your user installation, so `flatpak install --user flathub <
 apps appear in the `Super` + `space` launcher, follow the GTK theme, icons and fonts (read-only), and reach the
 keyring through the desktop portal.
 
+## AppImages
+
+`dots appimage install <file>` moves an AppImage to `~/Applications/<name>.AppImage`, makes it executable and
+writes the menu entry and icon from what the file carries, so it appears in `Super` + `space` at once. Install a
+newer file the same way and it replaces the old one; `dots appimage list` and `dots appimage remove <name>` do the
+rest. See
+[docs/DESKTOP.md § AppImages](https://github.com/YoussefFjel/dots/blob/main/docs/DESKTOP.md#appimages).
+
 ## Passwords and the keyring
 
 gnome-keyring stores passwords for browsers, VS Code and git credential helpers, and ly's login unlocks it. If an

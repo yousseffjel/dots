@@ -186,6 +186,10 @@ partial uninstall is a normal, supported outcome, not an error.
 - The Flathub remote, while any installed Flatpak still comes from it. Run
   `flatpak remote-delete --user flathub` after uninstalling those apps if
   you want it gone.
+- AppImages you installed with `dots appimage`: `~/Applications`, their
+  entries under `~/.local/share/applications/appimage-*.desktop` and their
+  icons. They are your apps, not the installer's; `dots appimage remove
+  <name>` takes one out.
 - The `suckless/` build trees and object files in this repo checkout —
   `make uninstall` only touches the installed copies under `/usr/local`.
 
