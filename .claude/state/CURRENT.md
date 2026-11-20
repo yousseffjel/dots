@@ -1,5 +1,5 @@
 Phase: idle
-Task: (none) — game-mode (2026-11-02) and appimage (2026-11-03) uncommitted on main
+Task: (none) — pip-float and zed-scale committed 2026-11-20
 Task folder: —
-Last log: .claude/changes/2026-11-03-appimage.md
-Note: VM proof pending for scope K slots 1-5
+Last log: .claude/changes/2026-11-20-zed-scale.md
+Note: scope K proven on the laptop via dots doctor (keyring unlocked with no prompt, portal, Qt confs); sound + xdg-autostart lines and 5 packages missing on that install (2026-11-20)

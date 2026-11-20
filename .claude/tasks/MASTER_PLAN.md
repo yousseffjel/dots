@@ -1,6 +1,6 @@
 # MASTER_PLAN — dots
 
-Last Updated: 2026-10-27
+Last Updated: 2026-11-20
 
 Strategic roadmap. One task per slot; multiple `## Active` entries allowed
 when slots run concurrently.
@@ -49,17 +49,22 @@ _None._ Scope K closed 2026-10-27 — see Recently Closed.
   shfmt on `$GITHUB_PATH` is visible to `lint.sh`'s `command -v`. Both fail
   loudly rather than silently (`--strict` is what guarantees that), but they
   have not been observed.
-- **Run `install-void.sh` end-to-end on real hardware.** Never done on bare
-  metal. Covered so far: the install-container CI job (a Void container),
-  the Void VM (2026-10-15, QXL, ly; `dots doctor` all passed) and the
-  live-ISO VM matrix {UEFI, BIOS} x {plain, LUKS} (2026-10-19). Still
-  open: **bare metal** (ly login on real hardware), a **real GPU** (the glx
-  branch of `dwm-picom` is tested only against fake glxinfo output), and a
-  **real laptop** (scope-h's backlight, BAT, touchpad and power profiles
-  are fixture-tested only). Needs the user's hardware.
-  (Fedora history: a Fedora 44 Server VM run on 2026-10-05 found three bugs,
-  fixed in `first-boot-fixes`; the entry named `install-fedora.sh` until the
-  port. Rewritten 2026-10-19.)
+- **Run `install-void.sh` end-to-end on real hardware.** **Mostly proven
+  2026-11-20 on the user's daily-driver laptop** (Void glibc, bare metal,
+  Ryzen 5 PRO 215 / Radeon 740M "HawkPoint2", eDP + two DP monitors), checked
+  read-only with `dots doctor` and direct probes: ly started the X session
+  (Xorg on vt2, `lyxauth`); `dwm-picom` picked **glx** on real hardware 3D
+  (radeonsi) and picom runs; chassis reads `laptop` (type 10, BAT0); the
+  amdgpu_bl0 backlight is what `dwm-brightness get` reports; `dwm-battery`
+  draws the block; the touchpad snippet is installed and libinput shows its
+  tapping / natural scrolling / disable-while-typing; power-profiles-daemon
+  answers. Not verified: a fresh `install-void.sh` run on this machine (it
+  was installed before scope K, so `dots doctor` reported 5 packages added
+  since then as not installed, plus 2 autostart lines a user-owned
+  `autostart.sh` never gets), and brightness/profile *changes*, since the
+  checks were read-only. Still open: a fresh install on bare metal, and an
+  NVIDIA machine (report-only by design). (Rewritten 2026-10-19 and
+  2026-11-20; the Fedora 44 VM run of 2026-10-05 is in `first-boot-fixes`.)
 
 ### Framework parity with HyDE (opened 2026-08-12 by a fresh HyDE diff)
 
