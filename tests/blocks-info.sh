@@ -185,7 +185,9 @@ for _ in $(seq 1 20); do
 done # backgrounded
 cls="$(sed -n 's/^alacritty --class \([^ ]*\) .*/\1/p' "$LOG")"
 floated=0
-while read -r rule; do [[ -n "$rule" && "$cls" == *"$rule"* ]] && floated=1; done < <(float_rule_classes)
+# One line per floating rule, class|instance|title: only the class half matters
+# here (a class-less rule, like Picture-in-Picture, has an empty one).
+while IFS="|" read -r rule _; do [[ -n "$rule" && "$cls" == *"$rule"* ]] && floated=1; done < <(float_rule_classes)
 check "block_term's class ($cls) is floated by a rules[] entry" test "$floated" = 1
 
 blocks_done "blocks-info"

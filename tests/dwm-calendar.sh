@@ -113,7 +113,9 @@ check "opens a window" test -n "$(val id)"
 class="$(val class)"
 check "WM_CLASS is dots-float-calendar (got: $class)" test "$class" = '"dots-float-calendar", "dots-float-calendar"'
 floated=0
-while read -r rule; do [[ -n "$rule" && "$class" == *"$rule"* ]] && floated=1; done < <(float_rule_classes)
+# One line per floating rule, class|instance|title: only the class half matters
+# here (a class-less rule, like Picture-in-Picture, has an empty one).
+while IFS="|" read -r rule _; do [[ -n "$rule" && "$class" == *"$rule"* ]] && floated=1; done < <(float_rule_classes)
 check "a rules[] entry floats that class" test "$floated" = 1
 check "a dialog-type window" test "$(val type)" = "_NET_WM_WINDOW_TYPE_DIALOG"
 check "a second launch exits at once" test "$(val second_rc)" = 0
