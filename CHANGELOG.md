@@ -181,6 +181,11 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
 
 ### Fixed
 
+- **Zed draws at the same size as alacritty on every monitor.** With no
+  `Xft.dpi` set, gpui took one scale factor from RandR (a laptop panel's 1.67)
+  and used it for every window, external monitors included. `.zshenv` now
+  exports `GPUI_X11_SCALE_FACTOR=1.3`, the factor alacritty already uses; a
+  value already in the environment wins. Takes effect at the next login.
 - **Firefox's Picture-in-Picture player floats.** It is a
   `_NET_WM_WINDOW_TYPE_NORMAL` window, so dwm tiled it across the whole tag
   like any other. A `rules[]` entry (instance `Toolkit`, title

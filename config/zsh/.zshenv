@@ -32,6 +32,12 @@ export QT_QPA_PLATFORMTHEME="${QT_QPA_PLATFORMTHEME:-qt5ct}"
 # (Xft, no per-monitor scale). A value already in the environment wins.
 export WINIT_X11_SCALE_FACTOR="${WINIT_X11_SCALE_FACTOR:-1.3}"
 
+# Zed (gpui) has the same problem by another route: with no Xft.dpi set (this
+# repo sets none, on purpose) it takes one factor from RandR, the laptop
+# panel's 1.67, and draws every window with it, external monitors included.
+# The same fixed factor as alacritty. A value already in the environment wins.
+export GPUI_X11_SCALE_FACTOR="${GPUI_X11_SCALE_FACTOR:-1.3}"
+
 # PATH must be set here rather than in conf.d, because dwm's autostart and
 # the theming engine invoke config/dwm/bin/* from non-interactive contexts.
 # typeset -U keeps entries unique if this file is sourced more than once.
