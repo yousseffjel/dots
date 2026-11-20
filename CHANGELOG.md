@@ -18,6 +18,22 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
 
 ### Added
 
+- **Games: Lutris, Wine and the 32-bit stack.** `extra.lst` gains Lutris,
+  Wine with its Mono and Gecko runtimes, winetricks, cabextract and
+  gamescope. The repos step now enables Void's **multilib** repository
+  (`void-repo-multilib`, an official Void repo, authorised like nonfree) and
+  installs `packages/multilib/gaming.lst`: 32-bit Mesa, GLVND, the Vulkan
+  loader, GnuTLS and `libgamemode-32bit`, plus the GPU's own 32-bit Vulkan
+  driver (RADV or ANV; nothing on NVIDIA). Void's wine is WoW64, so no
+  `wine-32bit`. `dots uninstall` disables multilib only while nothing
+  installed comes from it. `tests/pkg-multilib.sh` covers it; the package
+  snapshot now carries multilib, and CI checks the list against it.
+- **More applications in `extra.lst`:** `freerdp` (xfreerdp3), `qbittorrent`,
+  `btop`, `lm_sensors`, `rsync`, `yt-dlp` and `python3-pipx`.
+- **autorandr defaults** (`config/autorandr/settings.ini`, copied like the
+  hooks): profiles match monitors by EDID, and `skip-options=gamma` keeps a
+  profile from restoring a gamma the night light set. A `settings.ini` you
+  already have is left alone.
 - **Bluetooth headsets keep stereo quality while something records.**
   `config/wireplumber/wireplumber.conf.d/50-dots-bluetooth.conf`, linked to
   `~/.config/wireplumber` by `symlinks.sh`, turns WirePlumber's
@@ -181,6 +197,11 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
 
 ### Fixed
 
+- **`dots doctor` no longer calls Qt themed when qt5ct or qt6ct is missing.**
+  It checked the session variable and the confs, but not the packages that
+  ship the plugins the variable names, so an install from before they joined
+  `desktop.lst` read ok while Qt apps opened light. It now warns with the
+  install command.
 - **Zed draws at the same size as alacritty on every monitor.** With no
   `Xft.dpi` set, gpui took one scale factor from RandR (a laptop panel's 1.67)
   and used it for every window, external monitors included. `.zshenv` now

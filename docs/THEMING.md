@@ -186,6 +186,12 @@ starts at full gamma, and this puts the level the brightness keys last set
 back on every screen. A raw `xrandr` typed by hand has no hook, so run
 `~/.fehbg` (and `dwm-brightness sync`) after one.
 To keep a resolution across logins, save it once with `autorandr --save <name>`.
+The installer also copies `~/.config/autorandr/settings.ini`, autorandr's
+defaults for every run: profiles match monitors by EDID rather than by output
+name (a dock renumbers its DisplayPort outputs), and `skip-options=gamma`
+keeps a profile from saving or restoring gamma, which the night light and the
+idle dim own. Without it, a profile saved at night re-applied the warm gamma
+by day. A `settings.ini` you already had is left as it is.
 
 ## App templates
 

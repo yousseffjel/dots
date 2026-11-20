@@ -333,9 +333,22 @@ entry is undone. The services stage adds you to the `gamemode` group (its
 polkit rule and the renice limit; log out and back in once). GameMode's own
 screensaver inhibit talks to a D-Bus service nothing in this session
 answers, so it is off in the shipped config and `dwm-lock inhibit` does that
-job. 32-bit Wine games would also want `libgamemode-32bit`, which is in
-Void's multilib repository, not main, so dots does not install it; without
-it the game runs, with a preload warning on its console.
+job. 32-bit Wine games also load `libgamemode-32bit`, from Void's multilib
+repository, which the installer enables (below).
+
+### Games: Lutris, Wine and multilib
+
+The installer puts in Lutris, Wine (with its Mono and Gecko runtimes),
+winetricks and gamescope from Void's main repository (`packages/extra.lst`).
+32-bit games also need a 32-bit graphics stack, which Void keeps in its
+**multilib** repository, so the repos step enables it (`void-repo-multilib`,
+an official Void repo like nonfree) and installs `packages/multilib/gaming.lst`
+plus your GPU's 32-bit Vulkan driver (`mesa-vulkan-radeon-32bit` or
+`mesa-vulkan-intel-32bit`; nothing on NVIDIA, whose drivers stay
+report-only). Void's wine is a WoW64 build, so there is no `wine-32bit`.
+`dots uninstall` disables multilib again only while nothing installed comes
+from it. Multilib's own nonfree half (`void-repo-multilib-nonfree`) is not
+enabled: nothing here needs it.
 
 On an APU the CPU and GPU share one power budget, so a forced performance
 profile can cost frames rather than add them. If a game runs worse in game

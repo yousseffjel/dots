@@ -1,0 +1,27 @@
+# repo: multilib
+# 32-bit libraries for Wine and Lutris games, from Void's multilib repository
+# (enabled by void-repo-multilib from main; user decision 2026-11-20, CLAUDE.md
+# rule 4). Installed by scripts/install-pkg-multilib.sh in the repos step,
+# AFTER the four tiers, best-effort like extra.lst: a missing one stops 32-bit
+# games, never the install.
+#
+# A subdirectory, like packages/live/, so nothing that globs packages/*.lst
+# at depth 1 (install-pkg.sh's tiers, dots doctor) reads names that do not
+# resolve until multilib is enabled. tests/void-pkgnames.sh, tests/pkglist.sh
+# and ci.yml's package-names job glob this directory on their own and check
+# each name against the multilib index.
+#
+# The GPU's 32-bit Vulkan driver is chosen per GPU, not listed here:
+# mesa-vulkan-radeon-32bit on AMD, mesa-vulkan-intel-32bit on Broadwell+
+# Intel (install-pkg-multilib.sh). Void's wine is a WoW64 build (its
+# i386-windows DLLs run on the 64-bit Unix side), so there is no wine-32bit.
+
+# OpenGL: the 32-bit Mesa drivers and the GLVND dispatch they load through
+mesa-dri-32bit
+libglvnd-32bit
+# Vulkan (DXVK, VKD3D): the loader; the ICD is per GPU, see above
+vulkan-loader-32bit
+# TLS for 32-bit game launchers and Wine's secur32
+gnutls-32bit
+# GameMode's client library, so `gamemoderun` works for a 32-bit game too
+libgamemode-32bit

@@ -235,6 +235,10 @@ restore_apps() {
         fi
     done
 
+    # autorandr's own defaults: match by EDID, and never touch the gamma the
+    # night light owns (comments in the file).
+    deploy_app_file "$DOTS_DIR/config/autorandr/settings.ini" "$conf_home/autorandr/settings.ini"
+
     apps_update_desktop_db "$data_home/applications"
     apps_xfconf_prefs
     apps_dconf_prefs

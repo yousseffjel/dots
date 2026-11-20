@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Exercises the repos step (scripts/install-pkg-repos.sh) and its revert
 # (scripts/uninstall-repos.sh) against fake xbps-query, xbps-install,
-# xbps-remove and xbps-uhelper on a sealed PATH. On Void that step is one
-# repository: the official nonfree repo, for sublime-text4.
+# xbps-remove and xbps-uhelper on a sealed PATH, for the official nonfree
+# repo (sublime-text4). The step's other repository, multilib, is
+# tests/pkg-multilib.sh.
 #
 # The fakes reproduce xbps-static 0.60.7, probed in a scratch root against
 # the live repos (2026-10-15):
@@ -96,6 +97,8 @@ source "$DOTS_DIR/scripts/install-pkg-repos.sh"
 source "$DOTS_DIR/scripts/uninstall-repos.sh"
 # The drivers are their own test (tests/drivers.sh); here they only must run.
 drivers_install() { echo "drivers_install" >>"$LOG"; }
+# So is multilib (tests/pkg-multilib.sh); here only nonfree is exercised.
+repos_add_multilib() { :; }
 SUDO=() DRY_RUN=0 ASSUME_YES=1
 
 FAILS=0

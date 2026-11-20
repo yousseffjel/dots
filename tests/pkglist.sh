@@ -5,8 +5,9 @@
 # check — it does NOT hit dnf/network; see the CI "install-dry-run" job
 # (.github/workflows/ci.yml) for live repo validation of package names.
 #
-# Every check GLOBS packages/*.lst and packages/live/*.lst (the live-ISO
-# installer's lists, scope J) rather than naming the lists. That is
+# Every check GLOBS packages/*.lst, packages/live/*.lst (the live-ISO
+# installer's lists, scope J) and packages/multilib/*.lst (the repos step's
+# 32-bit list) rather than naming the lists. That is
 # deliberate: the repo went from two lists to four (core, build, desktop,
 # extra) and a test that names them silently stops covering whichever one is
 # added next. A new tier is picked up here for free.
@@ -45,7 +46,7 @@ read_pkg_list() {
 FAIL=0
 
 LISTS=()
-while IFS= read -r f; do LISTS+=("$f"); done < <(find "$PACKAGES_DIR" "$PACKAGES_DIR/live" -maxdepth 1 -name '*.lst' 2>/dev/null | sort)
+while IFS= read -r f; do LISTS+=("$f"); done < <(find "$PACKAGES_DIR" "$PACKAGES_DIR/live" "$PACKAGES_DIR/multilib" -maxdepth 1 -name '*.lst' 2>/dev/null | sort)
 
 blue "==> discovering package lists"
 if [[ ${#LISTS[@]} -eq 0 ]]; then

@@ -193,8 +193,29 @@ nsxiv
 # enter and leave dots' game mode around a Lutris or Steam game. Without it the
 # mode is Super+Shift+p by hand, so its absence is loud enough for this tier.
 # libgamemode-32bit (32-bit Wine games) is in Void's multilib repo, not main,
-# so it is not listed (rule 4): sudo xbps-install -S void-repo-multilib libgamemode-32bit
+# so it cannot be listed here: packages/multilib/gaming.lst has it, installed
+# by the repos step once multilib is enabled (install-pkg-multilib.sh).
 gamemode
+# Gaming (user decision 2026-11-20, from the packages the user's laptop had
+# by hand): Lutris as the launcher, Wine with its Mono and Gecko runtimes,
+# winetricks (cabextract unpacks the redistributables it fetches) and
+# gamescope, the nested compositor for games that misbehave under X.
+# Everything here is in main; the 32-bit graphics stack 32-bit games need is
+# in multilib (packages/multilib/gaming.lst). Void's wine is a WoW64 build,
+# so no wine-32bit.
+lutris
+wine
+wine-mono
+wine-gecko
+winetricks
+cabextract
+gamescope
+
+# remote desktop: xfreerdp3 (RDP). Remmina was tried and dropped
+# (2026-11-20): the CLI client was the one in use.
+freerdp
+# BitTorrent. A Qt6 app: themed by qt6ct like the rest (always/qt.dcol).
+qbittorrent
 
 # development stack (Node.js is handled by nvm, not xbps — see install-void.sh header)
 neovim
@@ -213,6 +234,15 @@ zoxide
 fastfetch
 starship
 htop
+# btop: htop with graphs (and GPU load on AMD/Intel); lm_sensors' `sensors`
+# for the temperatures the TEMP block does not show.
+btop
+lm_sensors
+rsync
+yt-dlp
+# pipx installs a Python CLI into its own venv; Void's python3 is
+# externally managed, so `pip install --user` refuses.
+python3-pipx
 tree
 pv
 figlet

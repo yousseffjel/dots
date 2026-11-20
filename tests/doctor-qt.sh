@@ -5,8 +5,8 @@
 #     DOTS_PROC), never from the doctor's own environment;
 #   * ok when it is qt5ct or qt6ct and both confs name an existing colour file
 #     (a ~ in the path included);
-#   * warns when the session lacks it, a conf is missing, or the colour file
-#     is not rendered yet; skips when another desktop set its own value, or
+#   * warns when the session lacks it, qt5ct/qt6ct is not installed, a conf
+#     is missing, or the colour file is not rendered yet; skips when another desktop set its own value, or
 #     no dwm process is found;
 #   * a healthy install with it ok stays free of warnings.
 # SEALED PATH: the fakes in tests/lib/doctor-sandbox.sh are all it can reach.
@@ -90,6 +90,8 @@ rm "$H/.config/qt6ct/qt6ct.conf"
 tsv
 check "a conf missing: warns, re-run the restore stage" row warn '.*qt6ct.conf.*--only-restore'
 confs
+FAKE_MISSING=qt6ct tsv
+check "qt6ct not installed (confs fine): warns with the install command" row warn '.*qt6ct is not installed.*xbps-install -S qt6ct'
 rm -rf "$SB/proc/4242"
 tsv
 check "no dwm process to read: skipped" row skip

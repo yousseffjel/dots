@@ -3,7 +3,9 @@
 # in Void Linux's x86_64 repo index, and in the MAIN repo: the package stages
 # install these before the repos step enables nonfree (and the live
 # installer's target never has it), so a nonfree name here would fail on
-# every install.
+# every install. packages/multilib/*.lst is the exception that proves it:
+# installed by the repos step AFTER it enables multilib, so each of its names
+# must be in multilib (or main).
 #
 # It checks against tests/fixtures/void-x86_64-pkgs.tsv, a snapshot of the
 # official index (name<TAB>repo). That keeps the test offline and
@@ -35,7 +37,7 @@ green() { printf '\033[32m%s\033[0m\n' "$*"; }
 yellow() { printf '\033[33m%s\033[0m\n' "$*"; }
 blue() { printf '\033[34m%s\033[0m\n' "$*"; }
 
-# refresh — rebuild the snapshot from the live index (main + nonfree).
+# refresh — rebuild the snapshot from the live index (main, nonfree, multilib).
 refresh() {
     local tool repo suffix
     for tool in curl zstd tar python3; do
@@ -48,7 +50,7 @@ refresh() {
     REFRESH_TMP="$(mktemp -d)"
     trap 'rm -rf "$REFRESH_TMP"' EXIT
     local tmp="$REFRESH_TMP"
-    for repo in main nonfree; do
+    for repo in main nonfree multilib; do
         suffix=""
         [[ $repo == main ]] || suffix="/$repo"
         mkdir "$tmp/$repo"
@@ -57,15 +59,15 @@ refresh() {
     done
     {
         printf '# Void Linux x86_64 package index snapshot: name<TAB>repo.\n'
-        printf '# Source: %s{,/nonfree}/x86_64-repodata\n' "$REPO_URL"
+        printf '# Source: %s{,/nonfree,/multilib}/x86_64-repodata\n' "$REPO_URL"
         printf '# Captured: %s by tests/void-pkgnames.sh --refresh\n' "$(date -u +%F)"
         python3 -I -c '
 import plistlib, sys
-for repo, path in zip(("main", "nonfree"), sys.argv[1:]):
+for repo, path in zip(("main", "nonfree", "multilib"), sys.argv[1:]):
     with open(path, "rb") as f:
         for name in sorted(plistlib.load(f)):
             print(f"{name}\t{repo}")
-' "$tmp/main/index.plist" "$tmp/nonfree/index.plist"
+' "$tmp/main/index.plist" "$tmp/nonfree/index.plist" "$tmp/multilib/index.plist"
     } >"$SNAPSHOT.new"
     mv "$SNAPSHOT.new" "$SNAPSHOT"
     green "wrote $SNAPSHOT ($(grep -vc '^#' "$SNAPSHOT") packages)"
@@ -122,7 +124,9 @@ fi
 
 declare -A REPO_OF=()
 while IFS=$'\t' read -r name repo; do
-    REPO_OF["$name"]="$repo"
+    # First repo wins (the snapshot lists main first): a name multilib also
+    # carries still reads as main.
+    [[ -n "${REPO_OF["$name"]:-}" ]] || REPO_OF["$name"]="$repo"
 done < <(grep -v '^#' "$SNAPSHOT")
 
 blue "==> every packages/*.lst and packages/live/*.lst name is in Void's main repo"
@@ -148,6 +152,36 @@ if ((lists == 0)); then
     red "  FAIL: no packages/*.lst found"
     exit 1
 fi
+
+# The per-GPU 32-bit Vulkan drivers are chosen in code, not listed: read
+# them out of the shipped case arms rather than restating them here.
+blue "==> the 32-bit Vulkan drivers install-pkg-multilib.sh names are in multilib"
+vk="$(grep -o 'echo [a-z0-9-]*-32bit' "$DOTS_DIR/scripts/install-pkg-multilib.sh" | cut -d' ' -f2)"
+if [[ -z $vk ]]; then
+    red "  FAIL: found no 'echo <name>-32bit' in scripts/install-pkg-multilib.sh"
+    FAIL=1
+fi
+for pkg in $vk; do
+    [[ "${REPO_OF[$pkg]:-}" == multilib ]] || {
+        red "  FAIL: install-pkg-multilib.sh: $pkg is not in Void's multilib repo"
+        FAIL=1
+    }
+done
+
+blue "==> every packages/multilib/*.lst name is in multilib (or main)"
+for list in "$DOTS_DIR"/packages/multilib/*.lst; do
+    [[ -e $list ]] || continue
+    lists=$((lists + 1))
+    while IFS= read -r pkg; do
+        case "${REPO_OF[$pkg]:-}" in
+            multilib | main) ;;
+            *)
+                red "  FAIL: ${list#"$DOTS_DIR"/packages/}: $pkg is not in Void's multilib or main repo"
+                FAIL=1
+                ;;
+        esac
+    done < <(read_pkg_list "$list")
+done
 
 if ((FAIL)); then
     red "✗ void package names"

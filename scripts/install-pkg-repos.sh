@@ -9,8 +9,14 @@
 #
 # usage: source "$SCRIPT_DIR/install-pkg-repos.sh"; repos_install
 #
-# On Void this is ONE repository: the official `nonfree` repo, for
-# sublime-text4, the default text/code editor. It is a Void repo, signed with
+# On Void these are TWO official repositories. `nonfree`, for sublime-text4,
+# the default text/code editor; and `multilib` (2026-11-20, user decision),
+# for the 32-bit graphics stack Wine and Lutris games need
+# (install-pkg-multilib.sh, packages/multilib/gaming.lst). What follows says
+# "nonfree" because it came first; multilib is enabled the same way, by
+# void-repo-multilib from main, under the same REPO-row contract.
+#
+# nonfree: It is a Void repo, signed with
 # Void's own key and enabled by installing the `void-repo-nonfree` package
 # from main. It is not a third-party source, but it is still a choice beyond
 # the base system, made explicitly by the user (CLAUDE.md rule 4; Sublime
@@ -31,37 +37,38 @@
 # the nonfree index is fetched by the NEXT `xbps-install -S`, so the sync
 # below is required before anything from nonfree can resolve.
 
-NONFREE_PKG=void-repo-nonfree
-
 # Its own directory, not the caller's SCRIPT_DIR: tests source this file too.
 # shellcheck source=drivers-lib.sh
 source "$(dirname "${BASH_SOURCE[0]}")/drivers-lib.sh"
+# shellcheck source=install-pkg-multilib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/install-pkg-multilib.sh"
 
-# repos_enable_nonfree — returns non-zero when nonfree could not be enabled,
-# so the caller skips what needs it.
-repos_enable_nonfree() {
-    local rc=0
-    if pkg_installed "$NONFREE_PKG"; then
-        green "  ok      nonfree repository already enabled"
+# repos_enable <repo> — enables Void's official <repo> (nonfree, multilib)
+# by installing void-repo-<repo>. Returns non-zero when it could not be
+# enabled, so the caller skips what needs it.
+repos_enable() {
+    local repo="$1" pkg="void-repo-$1" rc=0
+    if pkg_installed "$pkg"; then
+        green "  ok      $repo repository already enabled"
         return 0
     fi
     if [[ $DRY_RUN -eq 1 ]]; then
-        blue "  (dry-run) would install $NONFREE_PKG and re-sync the index"
+        blue "  (dry-run) would install $pkg and re-sync the index"
         return 0
     fi
-    pkg_run_streamed xbps-install -y "$NONFREE_PKG" || rc=$?
+    pkg_run_streamed xbps-install -y "$pkg" || rc=$?
     rm -f "$PKG_LOG"
     if ((rc != 0)); then
-        yellow "  FAILED: could not enable the nonfree repository (xbps exit $rc)"
-        FAILED_EXTRA+=("$NONFREE_PKG")
+        yellow "  FAILED: could not enable the $repo repository (xbps exit $rc)"
+        FAILED_EXTRA+=("$pkg")
         return 1
     fi
-    manifest_append_row REPO package nonfree "$NONFREE_PKG"
-    green "  added   nonfree repository"
+    manifest_append_row REPO package "$repo" "$pkg"
+    green "  added   $repo repository"
     pkg_run_streamed xbps-install -S || rc=$?
     rm -f "$PKG_LOG"
     if ((rc != 0)); then
-        yellow "  could not sync the nonfree index (xbps exit $rc) — its packages will not resolve"
+        yellow "  could not sync the $repo index (xbps exit $rc) — its packages will not resolve"
         return 1
     fi
 }
@@ -74,7 +81,7 @@ repos_add_sublime() {
         yellow "        text files open in nvim instead (dots-nvim.desktop)"
         return 0
     fi
-    if ! repos_enable_nonfree; then
+    if ! repos_enable nonfree; then
         yellow "  text files open in nvim instead (dots-nvim.desktop)"
         return 0
     fi
@@ -83,7 +90,10 @@ repos_add_sublime() {
 
 repos_install() {
     repos_add_sublime
+    repos_add_multilib
     # The same code as `dots drivers`, run in-process so its failures land in
     # this stage's closing summary. After nonfree, which intel-ucode comes from.
+    # (32-bit Vulkan drivers are multilib's step, not this one: drivers_gpu
+    # runs on every install, multilib only where it is enabled.)
     drivers_install
 }

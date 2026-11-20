@@ -259,3 +259,28 @@ jobs:
             echo "::endgroup::"
           done
           exit "$fail"
+
+      - name: Every packages/multilib/*.lst name is in Void's multilib repo
+        run: |
+          # The repos step enables multilib (void-repo-multilib, from main)
+          # before it installs these, so check them the same way: enable it,
+          # sync, query. Separate from the main-only step above, so a name
+          # that is ONLY in multilib still fails there if it moves.
+          retry xbps-install -y void-repo-multilib
+          retry xbps-install -S
+          fail=0
+          shopt -s nullglob
+          lists=(packages/multilib/*.lst)
+          for list in "${lists[@]}"; do
+            echo "::group::$list"
+            while IFS= read -r pkg; do
+              if xbps-query -R "$pkg" >/dev/null 2>&1; then
+                echo "OK: $pkg"
+              else
+                echo "::error file=$list::not in Void's multilib or main repo: $pkg"
+                fail=1
+              fi
+            done < <(sed 's/#.*//' "$list" | tr -s '[:space:]' '\n' | grep -v '^$')
+            echo "::endgroup::"
+          done
+          exit "$fail"

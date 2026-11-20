@@ -93,8 +93,9 @@ install_tier "installing optional packages (best-effort)" \
 # Fedora's fd ships as `fdfind`, so it needed a ~/.local/bin/fd shim. Void
 # packages both under their real names (extra.lst), so both steps are gone.
 
-# Void's nonfree repository (for sublime-text4, an explicitly authorised
-# rule-4 choice) — then the hardware drivers. See that file's
+# Void's nonfree repository (for sublime-text4) and multilib repository (for
+# 32-bit games), both explicitly authorised rule-4 choices — then the
+# hardware drivers. See that file's
 # header for what each adds and how uninstall reverts it.
 source "$SCRIPT_DIR/install-pkg-repos.sh"
 repos_install

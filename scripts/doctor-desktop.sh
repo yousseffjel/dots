@@ -27,8 +27,9 @@ session_env_get() {
 }
 
 # Qt theming is a chain, and each link fails silently: the session must carry
-# QT_QPA_PLATFORMTHEME (from config/zsh/.zshenv), and each qt*ct.conf must
-# name a colour scheme that the theme engine has rendered.
+# QT_QPA_PLATFORMTHEME (from config/zsh/.zshenv), qt5ct and qt6ct must be
+# installed (the plugins it names), and each qt*ct.conf must name a colour
+# scheme that the theme engine has rendered.
 check_qt() {
     local s=theme value major conf csp
     [[ -n "${DISPLAY:-}" ]] && pgrep -x dwm >/dev/null 2>&1 || return 0
@@ -48,6 +49,13 @@ check_qt() {
             ;;
     esac
     for major in 5 6; do
+        # The variable names a plugin the package ships: without it Qt falls
+        # back to its own light style, however good the confs are. Found on
+        # a laptop installed before qt5ct/qt6ct joined desktop.lst (2026-11-20).
+        if ! xbps-query "qt${major}ct" >/dev/null 2>&1; then
+            report warn "$s" qt "qt${major}ct is not installed, so Qt$major apps cannot load the qt${major}ct plugin and open light and unthemed — sudo xbps-install -S qt${major}ct"
+            return 0
+        fi
         conf="${XDG_CONFIG_HOME:-$HOME/.config}/qt${major}ct/qt${major}ct.conf"
         if [[ ! -f "$conf" ]]; then
             report warn "$s" qt "no $conf, so Qt$major apps get no colours — re-run the installer: scripts/install-void.sh --only-restore"
