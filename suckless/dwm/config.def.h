@@ -63,9 +63,10 @@ static const Rule rules[] = {
 	 * prompt) floats without a rule — updatewindowtype() does it. The
 	 * drop-down terminal (droptermclass) floats in applyrules() itself.
 	 *
-	 * There is deliberately no Firefox rule. The stock one sent "Firefox" to
-	 * tag 9, but Firefox's class is "org.mozilla.firefox", so it never
-	 * matched — and Firefox opening where you are is the wanted behaviour. */
+	 * There is deliberately no rule for Firefox itself. The stock one sent
+	 * "Firefox" to tag 9, but the class is "firefox" on Void (it was
+	 * "org.mozilla.firefox" on Fedora 44), so it never matched — and
+	 * Firefox opening where you are is the wanted behaviour. */
 	/* class                   instance  title  tags mask  isfloating  isfullscreen  monitor */
 	{ "Gimp",                  NULL,     NULL,  0,         1,          0,            -1 },
 	{ "pavucontrol",           NULL,     NULL,  0,         1,          0,            -1 },
@@ -77,6 +78,13 @@ static const Rule rules[] = {
 	 * dots-float-<tool>, and strstr() makes this one rule match them all, so a
 	 * new pop-up needs no rebuild. */
 	{ "dots-float-",           NULL,     NULL,  0,         1,          0,            -1 },
+	/* Firefox's Picture-in-Picture player (xprop on Void, 2026-11-12): class
+	 * "firefox", instance "Toolkit", title "Picture-in-Picture". It is a
+	 * _NET_WM_WINDOW_TYPE_NORMAL window, so without a rule it was tiled
+	 * across the whole tag. The class is NULL because it differs per
+	 * packaging (see above); the title alone would also float a browser
+	 * window on a page with that name, hence the instance too. */
+	{ NULL,                    "Toolkit", "Picture-in-Picture", 0, 1,     0,            -1 },
 };
 
 /* layout(s) */

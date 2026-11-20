@@ -30,18 +30,23 @@ dropterm_wins() {
     xdotool search --class '^dots-dropterm$' 2>/dev/null || true
 }
 
-# The classes rules[] marks floating, read from config.def.h — never a copy
-# here, or a rule added later would silently go untested.
+# The rules rules[] marks floating, read from config.def.h — never a copy
+# here, or a rule added later would silently go untested. One line per rule:
+# class, instance and title, |-separated (a tab is IFS whitespace, so a leading
+# empty field would be dropped by read), a NULL field empty (the
+# Picture-in-Picture rule has no class).
 float_rule_classes() {
     sed -n '/^static const Rule rules\[\] = {/,/^};/p' "$DOTS_DIR/suckless/dwm/config.def.h" \
-        | awk -F, '/^[[:space:]]*\{ "/ { gsub(/[[:space:]]/, "", $5); if ($5 == "1") { split($1, c, "\""); print c[2] } }'
+        | awk -F, '
+            function field(s, c) { return (split(s, c, "\"") >= 3) ? c[2] : "" }
+            /^[[:space:]]*\{ / { gsub(/[[:space:]]/, "", $5); if ($5 == "1") printf "%s|%s|%s\n", field($1), field($2), field($3) }'
 }
 
 # 6. float rules: a window of each ruled class opens floating. On an empty
 #    tag a lone tiled window spans the screen; a floating xterm keeps its own
 #    ~500px request.
 check_float_rules() {
-    local cls classes w win n=0
+    local cls inst title classes w win n=0 args
     blue "==> float rules (rules[] in config.def.h)"
     classes="$(float_rule_classes)"
     if [[ -z "$classes" ]]; then
@@ -50,12 +55,19 @@ check_float_rules() {
     fi
     xdotool key --clearmodifiers super+6
     sleep 0.2
-    while read -r cls; do
+    while IFS="|" read -r cls inst title; do
         n=$((n + 1))
         # A rule ending in '-' is a prefix (rules[] match by strstr): open a
         # window of a class that merely STARTS with it, as block_term does.
         [[ "$cls" != *- ]] || cls="${cls}probe"
-        setsid xterm -class "$cls" -title "dwm-runtime-$$-rule" -e sleep 300 >>"$TMP/xterm.log" 2>&1 &
+        # A rule with no class matches by instance and/or title (Firefox's
+        # Picture-in-Picture player): the probe gets a class of its own so
+        # the search below finds exactly it, and carries the rule's instance
+        # (xterm -name) and title, the latter behind the cleanup prefix.
+        [[ -n "$cls" ]] || cls="dots-rule-probe$n"
+        args=(-class "$cls" -title "dwm-runtime-$$-rule $title")
+        [[ -z "$inst" ]] || args+=(-name "$inst")
+        setsid xterm "${args[@]}" -e sleep 300 >>"$TMP/xterm.log" 2>&1 &
         win=
         for _ in $(seq 1 50); do
             win="$(xdotool search --class "^$cls\$" 2>/dev/null | tail -1 || true)"
@@ -65,14 +77,14 @@ check_float_rules() {
         sleep 0.3
         w="$(win_width "${win:-0}")"
         if [[ -n "$win" ]] && ((w > 0 && w < 900)); then
-            pass "$cls floats (${w}px)"
+            pass "$cls${inst:+ / $inst}${title:+ / \"$title\"} floats (${w}px)"
         else
-            fail "$cls is ${w}px wide on an empty tag — tiled, so its rule does not match"
+            fail "$cls${inst:+ / $inst}${title:+ / \"$title\"} is ${w}px wide on an empty tag — tiled, so its rule does not match"
         fi
         [[ -z "$win" ]] || xdotool windowkill "$win" 2>/dev/null || true
         sleep 0.2
     done <<<"$classes"
-    ((n >= 6)) || fail "only $n floating rules found; expected at least the six in config.def.h"
+    ((n >= 7)) || fail "only $n floating rules found; expected at least the seven in config.def.h"
     xdotool key --clearmodifiers super+1
     sleep 0.2
 }

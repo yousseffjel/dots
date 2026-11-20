@@ -181,6 +181,13 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
 
 ### Fixed
 
+- **Firefox's Picture-in-Picture player floats.** It is a
+  `_NET_WM_WINDOW_TYPE_NORMAL` window, so dwm tiled it across the whole tag
+  like any other. A `rules[]` entry (instance `Toolkit`, title
+  `Picture-in-Picture`, no class because that differs per packaging) floats
+  it at the size Firefox asks for. `tests/dwm-runtime.sh` now probes
+  instance/title rules, not only class ones. **Needs a dwm rebuild on an
+  existing install** (`scripts/install-suckless.sh --skip-deps`).
 - **Bluetooth headphones connect.** `libspa-bluetooth`, PipeWire's bluez5
   plugin, is now in `extra.lst`. Without it WirePlumber registered no A2DP
   or Handsfree profile with bluetoothd, so a headset paired but every
