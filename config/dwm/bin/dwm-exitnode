@@ -38,11 +38,28 @@ notify() {
     return 0
 }
 
-# The node in use (its MagicDNS name, no trailing dot), or empty. Read from
-# the status JSON: the peer carrying ExitNode=true. jq is in desktop.lst.
+# The status JSON, or a failure when tailscaled cannot be reached. Every
+# reader goes through here: under pipefail a failed `tailscale status` used to
+# end the script at `cur="$(current)"`, silently, with no menu and no note.
+status_json() {
+    tailscale status --json 2>/dev/null
+}
+
+# The node in use (its MagicDNS name, no trailing dot), or empty: the peer
+# carrying ExitNode=true. jq is in desktop.lst. Never fails; callers that must
+# tell "off" from "tailscaled is down" call require_daemon first.
 current() {
-    tailscale status --json 2>/dev/null \
-        | jq -r '[.Peer[]? | select(.ExitNode) | .DNSName][0] // "" | rtrimstr(".")'
+    local json
+    json="$(status_json)" || return 0
+    jq -r '[.Peer[]? | select(.ExitNode) | .DNSName][0] // "" | rtrimstr(".")' <<<"$json" || true
+}
+
+# Exits 1 with a message and a notification when tailscaled cannot be reached.
+require_daemon() {
+    status_json >/dev/null && return 0
+    red "dwm-exitnode: tailscaled is not running"
+    notify "tailscaled is not running"
+    exit 1
 }
 
 set_node() {
@@ -99,7 +116,9 @@ menu() {
     fi
     choice="$(printf '%s\n' "$rows" \
         | dmenu "${DMENU_OPTS[@]}" -l 20 -p "$prompt")" || exit 0
-    choice="${choice#?}"
+    # A row starts with its mark, `*` or a space; typed text has none, so only
+    # a `*` is stripped (stripping one character typed "auto" into "uto").
+    choice="${choice#\*}"
     choice="${choice#"${choice%%[! ]*}"}"
     case "$choice" in
         off) turn_off ;;
@@ -114,6 +133,12 @@ if ! command -v tailscale >/dev/null 2>&1; then
     notify "tailscale is not installed"
     exit 1
 fi
+
+# Only the read paths need the daemon up front: a failed `tailscale set`
+# already reports its own error.
+case "${1:-}" in
+    "" | toggle | status) require_daemon ;;
+esac
 
 case "${1:-}" in
     "") menu ;;

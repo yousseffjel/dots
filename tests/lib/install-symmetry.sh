@@ -26,6 +26,36 @@
 #     asserts the log stays empty. pkill/xrdb are scope-d decision 8's hazard:
 #     the theming engine's post-commands act on the live desktop, which no
 #     environment sandbox can contain.
+# dconf and dbus-run-session, split out of make_fakes at the 60-line cap
+# (tests/size-caps.sh). Writes into $FAKEBIN; make_fakes chmods them.
+make_fake_dconf() {
+    # dconf: a file-backed stand-in for the user's dconf database, so the
+    # restore's colour-scheme write is visible and can never reach the real
+    # one. write/reset need a "session bus", which env -i never provides —
+    # only the dbus-run-session fake does — so the headless-install route
+    # (the one a real ssh install takes) is the one exercised.
+    DCONF_STORE="$TMP/dconf.store"
+    : >"$DCONF_STORE"
+    cat >"$FAKEBIN/dconf" <<EOF
+#!/usr/bin/env bash
+store="$DCONF_STORE"
+case "\$1" in
+read) awk -F'\t' -v k="\$2" '\$1==k {print \$2}' "\$store" ;;
+write | reset)
+    [[ -n "\${FAKE_SESSION_BUS:-}" ]] || exit 1
+    awk -F'\t' -v k="\$2" '\$1!=k' "\$store" >"\$store.new" && mv "\$store.new" "\$store"
+    [[ "\$1" == reset ]] || printf '%s\\t%s\\n' "\$2" "\$3" >>"\$store"
+    ;;
+*) exit 1 ;;
+esac
+EOF
+    cat >"$FAKEBIN/dbus-run-session" <<'EOF'
+#!/usr/bin/env bash
+[[ "$1" == -- ]] && shift
+FAKE_SESSION_BUS=1 exec "$@"
+EOF
+}
+
 make_fakes() {
     FAKEBIN="$TMP/fakebin"
     SENTINEL_LOG="$TMP/sentinel.log"
@@ -54,31 +84,7 @@ EOF
 #!/usr/bin/env bash
 printf '[MIME Cache]\n' >"${1:?}/mimeinfo.cache"
 EOF
-    # dconf: a file-backed stand-in for the user's dconf database, so the
-    # restore's colour-scheme write is visible and can never reach the real
-    # one. write/reset need a "session bus", which env -i never provides —
-    # only the dbus-run-session fake does — so the headless-install route
-    # (the one a real ssh install takes) is the one exercised.
-    DCONF_STORE="$TMP/dconf.store"
-    : >"$DCONF_STORE"
-    cat >"$FAKEBIN/dconf" <<EOF
-#!/usr/bin/env bash
-store="$DCONF_STORE"
-case "\$1" in
-read) awk -F'\t' -v k="\$2" '\$1==k {print \$2}' "\$store" ;;
-write | reset)
-    [[ -n "\${FAKE_SESSION_BUS:-}" ]] || exit 1
-    awk -F'\t' -v k="\$2" '\$1!=k' "\$store" >"\$store.new" && mv "\$store.new" "\$store"
-    [[ "\$1" == reset ]] || printf '%s\\t%s\\n' "\$2" "\$3" >>"\$store"
-    ;;
-*) exit 1 ;;
-esac
-EOF
-    cat >"$FAKEBIN/dbus-run-session" <<'EOF'
-#!/usr/bin/env bash
-[[ "$1" == -- ]] && shift
-FAKE_SESSION_BUS=1 exec "$@"
-EOF
+    make_fake_dconf
     FLATPAK_STATE="$TMP/flatpak"
     # shellcheck source=fake-flatpak.sh
     source "$DOTS_DIR/tests/lib/fake-flatpak.sh"

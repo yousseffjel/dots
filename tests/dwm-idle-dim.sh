@@ -204,7 +204,7 @@ check "its parent died: it restores and exits within a few seconds" \
 blue "==> a brightness key waits for the restore"
 # The key is the input that ends the dim: dwm-brightness must not read the
 # dimmed level. The marker names a live pid for 0.6 s, then it is gone.
-cp "$BIN_DIR/dwm-brightness" "$SB/dwm/"
+cp "$BIN_DIR/dwm-brightness" "$BIN_DIR/dwm-lib-gamma.sh" "$SB/dwm/"
 mkdir -p "${MARKER%/*}"
 sleep 0.6 &
 echo $! >"$MARKER"

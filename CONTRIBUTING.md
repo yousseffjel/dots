@@ -58,7 +58,7 @@ When you write a test:
 | Area | Rule | Where it is enforced or explained |
 | ---- | ---- | --------------------------------- |
 | Every script | idempotent, `set -euo pipefail`, own colour helpers, `SCRIPT_DIR`/`DOTS_DIR` | `CLAUDE.md` rules 1–3 |
-| Size | 250 lines per file, 60 per function; split, don't grow | a sourced `*-<part>.sh` sibling, as in `scripts/install-session-*.sh` |
+| Size | 250 lines per file, 60 per function; split, don't grow | `tests/size-caps.sh`; split into a sourced `*-<part>.sh` sibling, as in `scripts/install-session-*.sh` |
 | Packages | names only in `packages/*.lst`; pick the tier by what breaks | `CLAUDE.md` rule 10, `tests/pkglist.sh` |
 | Package names | checked against a snapshot of Void's repo index, never guessed | `CLAUDE.md` rule 8, `tests/void-pkgnames.sh` |
 | Third-party repos | never enabled by default | `CLAUDE.md` rule 4 |

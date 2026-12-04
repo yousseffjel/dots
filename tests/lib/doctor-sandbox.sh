@@ -23,6 +23,27 @@ daemon_names() {
     ) | sed -n 's/.*does not mention \([A-Za-z0-9._-]*\).*/\1/p'
 }
 
+# gdbus for the portal and keyring checks, split out of make_fakes at the
+# 60-line cap (tests/size-caps.sh).
+make_fake_gdbus() {
+    # ReadOne returns one variant: gdbus prints "(<uint32 1>,)". The error
+    # text is what the Fedora VM printed when the portal could not start.
+    # --dest org.freedesktop.secrets is the keyring (FAKE_KEYRING, texts
+    # from gnome-keyring 51.1; tests/doctor-keyring.sh cross-checks them).
+    # shellcheck disable=SC2016 # the body expands when the fake runs
+    fake "$BIN" gdbus '[[ " $* " == *" org.freedesktop.secrets "* ]] && case "${FAKE_KEYRING:-unlocked}" in
+unlocked) echo "(<false>,)"; exit 0 ;;
+locked) echo "(<true>,)"; exit 0 ;;
+empty) echo "Error: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Object does not exist at path “/org/freedesktop/secrets/collection/login”" >&2; exit 1 ;;
+*) echo "Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.secrets was not provided by any .service files" >&2; exit 1 ;;
+esac
+case "${FAKE_PORTAL:-dark}" in
+dark) echo "(<uint32 1>,)" ;;
+light) echo "(<uint32 0>,)" ;;
+*) echo "Error: GDBus.Error:org.freedesktop.DBus.Error.NameHasNoOwner: Could not activate remote peer '"'"'org.freedesktop.portal.Desktop'"'"': startup job failed" >&2; exit 1 ;;
+esac'
+}
+
 make_fakes() {
     BIN="$SB/bin"
     seal_path "$BIN" bash sed grep awk tr cut cat head readlink dirname basename \
@@ -42,21 +63,7 @@ esac'
 [[ -z "${FAKE_XCURSOR:-}" ]] || echo "Xcursor.theme:	$FAKE_XCURSOR"'
         fake "$BIN" pamixer 'echo 40'
         fake "$BIN" nmcli 'echo connected'
-        # ReadOne returns one variant: gdbus prints "(<uint32 1>,)". The error
-        # text is what the Fedora VM printed when the portal could not start.
-        # --dest org.freedesktop.secrets is the keyring (FAKE_KEYRING, texts
-        # from gnome-keyring 51.1; tests/doctor-keyring.sh cross-checks them).
-        fake "$BIN" gdbus '[[ " $* " == *" org.freedesktop.secrets "* ]] && case "${FAKE_KEYRING:-unlocked}" in
-unlocked) echo "(<false>,)"; exit 0 ;;
-locked) echo "(<true>,)"; exit 0 ;;
-empty) echo "Error: GDBus.Error:org.freedesktop.DBus.Error.UnknownMethod: Object does not exist at path “/org/freedesktop/secrets/collection/login”" >&2; exit 1 ;;
-*) echo "Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.secrets was not provided by any .service files" >&2; exit 1 ;;
-esac
-case "${FAKE_PORTAL:-dark}" in
-dark) echo "(<uint32 1>,)" ;;
-light) echo "(<uint32 0>,)" ;;
-*) echo "Error: GDBus.Error:org.freedesktop.DBus.Error.NameHasNoOwner: Could not activate remote peer '"'"'org.freedesktop.portal.Desktop'"'"': startup job failed" >&2; exit 1 ;;
-esac'
+        make_fake_gdbus
         # passwd for the login-shell check; group for the D4 group check
         # (FAKE_NOGROUP: groups that do not exist).
         fake "$BIN" getent 'case "$1" in

@@ -1,5 +1,5 @@
 Phase: idle
-Task: (none) — pip-float and zed-scale committed 2026-11-20
+Task: (none) — review-sweep committed 2026-12-04
 Task folder: —
-Last log: .claude/changes/2026-11-20-zed-scale.md
-Note: scope K proven on the laptop via dots doctor (keyring unlocked with no prompt, portal, Qt confs); sound + xdg-autostart lines and 5 packages missing on that install (2026-11-20)
+Last log: .claude/changes/2026-12-04-review-sweep.md
+Note: MASTER_PLAN.md was archived and restarted that day; open items are there (fresh bare-metal install, CI lint scope, confirm CI state)

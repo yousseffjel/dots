@@ -64,7 +64,10 @@ while (($#)); do
             ;;
         --dry-run) DRY_RUN=1 ;;
         --name)
-            [[ -n "${2:-}" ]] || { red "--name needs a value"; exit 1; }
+            [[ -n "${2:-}" ]] || {
+                red "--name needs a value"
+                exit 1
+            }
             NAME="$2"
             shift
             ;;
@@ -103,7 +106,10 @@ write_if_changed() {
         green "  entry: $1 (unchanged)"
         return 0
     fi
-    [[ $DRY_RUN -eq 0 ]] && { mkdir -p "${1%/*}"; printf '%s\n' "$2" >"$1"; }
+    [[ $DRY_RUN -eq 0 ]] && {
+        mkdir -p "${1%/*}"
+        printf '%s\n' "$2" >"$1"
+    }
     blue "  entry: $1"
 }
 
@@ -115,7 +121,10 @@ refresh_database() {
 
 install_cmd() {
     local file="$1" bundled display name dest
-    is_appimage "$file" || { red "not an AppImage: $file"; exit 1; }
+    is_appimage "$file" || {
+        red "not an AppImage: $file"
+        exit 1
+    }
     file="$(cd "$(dirname "$file")" && pwd)/${file##*/}"
     if [[ ! -x "$file" ]]; then
         if [[ $DRY_RUN -eq 0 ]]; then chmod u+x -- "$file"; else
@@ -129,12 +138,18 @@ install_cmd() {
     display="$(field "$bundled" Name)"
     [[ -n "$display" ]] || display="$(name_from_file "$file")"
     name="${NAME:-$(slug "$display")}"
-    [[ -n "$name" ]] || { red "cannot derive a name from $file — pass --name"; exit 1; }
+    [[ -n "$name" ]] || {
+        red "cannot derive a name from $file — pass --name"
+        exit 1
+    }
     dest="$APP_DIR/$name.AppImage"
     if [[ "$file" != "$dest" ]]; then
         [[ -e "$dest" ]] && yellow "  replacing $dest"
         blue "  move: $file -> $dest"
-        [[ $DRY_RUN -eq 0 ]] && { mkdir -p "$APP_DIR"; mv -f -- "$file" "$dest"; }
+        [[ $DRY_RUN -eq 0 ]] && {
+            mkdir -p "$APP_DIR"
+            mv -f -- "$file" "$dest"
+        }
     else
         green "  already in place: $dest"
     fi
@@ -192,12 +207,20 @@ remove_cmd() {
 
 case "$ACTION" in
     install)
-        [[ -n "$TARGET" ]] || { red "install needs a file"; usage; exit 1; }
+        [[ -n "$TARGET" ]] || {
+            red "install needs a file"
+            usage
+            exit 1
+        }
         install_cmd "$TARGET"
         ;;
     list) list_cmd ;;
     remove)
-        [[ -n "$TARGET" ]] || { red "remove needs a name"; usage; exit 1; }
+        [[ -n "$TARGET" ]] || {
+            red "remove needs a name"
+            usage
+            exit 1
+        }
         remove_cmd "$TARGET"
         ;;
     "")

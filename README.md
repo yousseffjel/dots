@@ -59,7 +59,7 @@ Install the pre-commit hooks once so the same checks run locally before
 every commit:
 
 ```sh
-pip install pre-commit
+pipx install pre-commit   # Void's Python refuses a plain `pip install`
 pre-commit install
 ```
 

@@ -1,6 +1,14 @@
 # Pre-commit hooks for dots — install with:
-#   pip install pre-commit && pre-commit install
+#   pipx install pre-commit && pre-commit install
 # Run against the whole repo once after installing: pre-commit run --all-files
+#
+# Scope matches tests/lint.sh, which is what CI runs. Vendored code, the
+# suckless .diff records and captured fixtures are never rewritten: a
+# whitespace fix to a .diff's blank context line breaks the patch, and a
+# fixture must stay byte-identical to the tool that produced it. Before
+# 2026-12-04 there was no exclude, and `pre-commit run --all-files` rewrote
+# about 100 such files.
+exclude: ^(suckless/|assets/|tests/fixtures/|HyDE/|dwm-titus/)
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
@@ -16,6 +24,10 @@ repos:
     rev: v0.11.0.1
     hooks:
       - id: shellcheck
+        # tests/lint.sh lints *.sh only. Without this the hook also takes the
+        # zsh config (`types: [shell]` matches zsh) and the extensionless
+        # scripts CI has never linted.
+        files: \.sh$
 
   # Matches this repo's chosen style: 4-space indent, indent switch/case
   # arms, binary ops (&&/||) placed before a line break. See TESTING.md.
@@ -23,6 +35,7 @@ repos:
     rev: v3.13.1-1
     hooks:
       - id: shfmt
+        files: \.sh$
         args: ["-i", "4", "-ci", "-bn", "-w"]
 
   - repo: https://github.com/igorshubovych/markdownlint-cli

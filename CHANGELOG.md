@@ -18,6 +18,12 @@ reasoning. This file is the user-facing summary of those logs, not a copy.
 
 ### Added
 
+- **A menu for the Tailscale exit node** (`Super+Shift+e`, `dwm-exitnode`):
+  the tailnet's exit nodes with the one in use marked, `auto` and `off`; a
+  picked node keeps LAN access. Also `dwm-exitnode on|off|toggle|status`.
+  `tailscale` itself is not installed by dots, and `tailscale set` needs you
+  as tailscaled's operator once (`sudo tailscale set --operator=$USER`); until
+  then, and while tailscaled is not running, a notification says so.
 - **Games: Lutris, Wine and the 32-bit stack.** `extra.lst` gains Lutris,
   Wine with its Mono and Gecko runtimes, winetricks, cabextract and
   gamescope. The repos step now enables Void's **multilib** repository

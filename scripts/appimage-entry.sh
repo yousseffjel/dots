@@ -56,6 +56,7 @@ png_size() {
 # place_icon <icon-name> <name> — the bundled icon (extracted to
 # $TMP/squashfs-root) into the hicolor tree under our name, replacing any
 # size an earlier install put there. Sets ICON to the Icon= value, or "".
+# shellcheck disable=SC2034 # ICON is the result; appimage.sh reads it
 place_icon() {
     local src dest size
     ICON=""

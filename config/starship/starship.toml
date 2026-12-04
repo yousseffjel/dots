@@ -92,7 +92,7 @@ palette = 'dots'
 disabled = false
 format = "[$path](bold fg:c_dir)"
 truncate_to_repo = false
-# home_symbol = "" 
+# home_symbol = ""
 
 [git_branch]
 format = " [  $branch](fg:c_git_branch)"
@@ -189,4 +189,3 @@ c_git_branch = '#9198a1'
 c_git_status = '#769ff0'
 c_git_status_bg = '#394260'
 c_time = '#a0a9cb'
-
