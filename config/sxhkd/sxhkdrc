@@ -200,6 +200,12 @@ super + shift + p
 super + shift + g
 	dwm-power game toggle
 
+# Tailscale exit node (config/dwm/bin/dwm-exitnode): pick a node, auto, or
+# off. `tailscale set` needs this user as tailscaled's operator, once:
+# sudo tailscale set --operator=$USER
+super + shift + e
+	dwm-exitnode
+
 # --- colour and displays -----------------------------------------------------
 # Super+d is dwm's fewer-masters key, so the display menu takes Shift.
 

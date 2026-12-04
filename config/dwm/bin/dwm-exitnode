@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+# dwm-exitnode — pick, switch or stop the Tailscale exit node from dmenu.
+#
+# The menu lists `tailscale exit-node list` (the Mullvad nodes and any of the
+# tailnet's own), with the node in use marked `*`, an `auto` row (Tailscale
+# picks the best node, `--exit-node=auto:any`) and, while one is in use, an
+# `off` row. Picking a node always keeps LAN access, so the printer and the
+# router stay reachable through the tunnel.
+#
+# `tailscale set` needs root unless this user is tailscaled's operator. Run
+# once, as root:  tailscale set --operator=$USER
+# Until then every change fails, and the notification says exactly that.
+#
+# usage: dwm-exitnode [on [NODE] | off | toggle | status]
+#   (no argument)  the menu
+#   on [NODE]      use NODE, or auto:any when none is given
+#   off            stop using an exit node
+#   toggle         off when one is in use, else on (auto:any)
+#   status         print the node in use, or "off"
+set -euo pipefail
+
+# --help answers before anything opens a menu (tests/dwm-help.sh).
+case "${1:-}" in
+    -h | --help)
+        echo "usage: dwm-exitnode [on [NODE]|off|toggle|status] — Tailscale exit node menu (Super+Shift+e)"
+        exit 0
+        ;;
+esac
+
+red() { printf '\033[31m%s\033[0m\n' "$*" >&2; }
+
+FONT="monospace:size=10"
+DMENU_OPTS=(-i -fn "$FONT")
+
+notify() {
+    command -v notify-send >/dev/null 2>&1 \
+        && notify-send -a dwm-exitnode -i network-vpn "Exit node" "$1"
+    return 0
+}
+
+# The node in use (its MagicDNS name, no trailing dot), or empty. Read from
+# the status JSON: the peer carrying ExitNode=true. jq is in desktop.lst.
+current() {
+    tailscale status --json 2>/dev/null \
+        | jq -r '[.Peer[]? | select(.ExitNode) | .DNSName][0] // "" | rtrimstr(".")'
+}
+
+set_node() {
+    local node="$1" err
+    local args=(--exit-node="$node")
+    [[ -n "$node" ]] && args+=(--exit-node-allow-lan-access=true)
+    if err="$(tailscale set "${args[@]}" 2>&1)"; then
+        return 0
+    fi
+    if [[ "$err" == *"Access denied"* || "$err" == *"access denied"* ]]; then
+        err="not allowed: run once  sudo tailscale set --operator=$USER"
+    fi
+    red "dwm-exitnode: $err"
+    notify "Failed: $err"
+    return 1
+}
+
+turn_on() {
+    local node="${1:-auto:any}"
+    set_node "$node" || return 1
+    notify "On: ${node%.}"
+}
+
+turn_off() {
+    set_node "" || return 1
+    notify "Off: traffic goes out directly"
+}
+
+# Menu rows: "Country, City  host", one per node. The "Any" rows repeat a
+# node already listed under its own city, so they are dropped.
+node_rows() {
+    tailscale exit-node list 2>/dev/null | awk -v cur="$1" '
+        NR <= 2 || NF < 2 || $1 !~ /^100\./ { next }
+        {
+            # columns are separated by two or more spaces
+            n = split($0, f, /  +/)
+            host = f[2]; country = f[3]; city = f[4]
+            if (city == "Any") next
+            mark = (host == cur) ? "*" : " "
+            printf "%s %-22s %-20s %s\n", mark, country, city, host
+        }'
+}
+
+menu() {
+    local cur rows choice prompt
+    cur="$(current)"
+    rows="$(node_rows "$cur")"
+    if [[ -n "$cur" ]]; then
+        prompt="exit node: ${cur%%.*}>"
+        rows="  off"$'\n'"  auto"$'\n'"$rows"
+    else
+        prompt="exit node: off>"
+        rows="  auto"$'\n'"$rows"
+    fi
+    choice="$(printf '%s\n' "$rows" \
+        | dmenu "${DMENU_OPTS[@]}" -l 20 -p "$prompt")" || exit 0
+    choice="${choice#?}"
+    choice="${choice#"${choice%%[! ]*}"}"
+    case "$choice" in
+        off) turn_off ;;
+        auto) turn_on auto:any ;;
+        "") exit 0 ;;
+        *) turn_on "${choice##* }" ;;
+    esac
+}
+
+if ! command -v tailscale >/dev/null 2>&1; then
+    red "dwm-exitnode: tailscale is not installed"
+    notify "tailscale is not installed"
+    exit 1
+fi
+
+case "${1:-}" in
+    "") menu ;;
+    on) turn_on "${2:-}" ;;
+    off) turn_off ;;
+    toggle)
+        if [[ -n "$(current)" ]]; then turn_off; else turn_on; fi
+        ;;
+    status)
+        cur="$(current)"
+        echo "${cur:-off}"
+        ;;
+    *)
+        red "dwm-exitnode: unknown command: $1 (try --help)"
+        exit 2
+        ;;
+esac

@@ -554,6 +554,7 @@ calls `slock` directly instead, so the key never silently does nothing.
 | --- | --- |
 | `Super` + `Shift` + `p` | Power profile menu: power-saver, balanced or performance, with the current one marked, and game mode on or off |
 | `Super` + `Shift` + `g` | Game mode on / off |
+| `Super` + `Shift` + `e` | Tailscale exit node menu: pick a node, `auto`, or `off` (needs `sudo tailscale set --operator=$USER` once) |
 
 The profiles are laptops only: dots installs `power-profiles-daemon` there.
 The power menu (`Super` + `Shift` + `x`) has the same `profile` entry. On a
