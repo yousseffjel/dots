@@ -39,7 +39,7 @@ repos:
         args: ["-i", "4", "-ci", "-bn", "-w"]
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.49.1
+    rev: v0.50.1
     hooks:
       - id: markdownlint
         # .markdownlintignore is the ONE list of grandfathered paths (see
